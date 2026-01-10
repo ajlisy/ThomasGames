@@ -211,11 +211,118 @@
             border-right: 10px solid transparent;
             border-top: 10px solid white;
         }
+
+        /* Touch Controls */
+        #touchControls {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 200px;
+            pointer-events: none;
+            z-index: 25;
+        }
+        @media (pointer: coarse) {
+            #touchControls {
+                display: block;
+            }
+            #inventory {
+                bottom: 210px;
+            }
+            #minimap {
+                bottom: 220px;
+            }
+        }
+
+        /* Virtual Joystick */
+        #joystickArea {
+            position: absolute;
+            left: 20px;
+            bottom: 20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.15);
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #joystickKnob {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        /* Camera Buttons */
+        #cameraControls {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: auto;
+        }
+        .camera-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.2);
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 15px;
+            color: white;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            user-select: none;
+        }
+        .camera-btn:active {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* Fullscreen Button */
+        #fullscreenBtn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px 15px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 40;
+            touch-action: manipulation;
+        }
+        #fullscreenBtn:active {
+            background: rgba(255,255,255,0.4);
+        }
     </style>
 </head>
 <body>
     <a href="index.html" id="backButton">Back to Arcade</a>
+    <button id="fullscreenBtn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
     <canvas id="gameCanvas"></canvas>
+
+    <!-- Touch Controls -->
+    <div id="touchControls">
+        <div id="joystickArea">
+            <div id="joystickKnob"></div>
+        </div>
+        <div id="cameraControls">
+            <button class="camera-btn" id="camUpBtn">▲</button>
+            <button class="camera-btn" id="camDownBtn">▼</button>
+        </div>
+    </div>
     <div id="ui">
         <span id="timer">Time: 0:00</span>
         <span id="itemCount">Items: 0/12</span>
@@ -233,8 +340,9 @@
         <p>It's bedtime, but you need to collect all your stuff first!</p>
         <p>Gather 9 pillows, your Stanley cup, and 2 weights while avoiding the monsters lurking in the dark!</p>
         <div class="controls">
-            <p><strong>Controls:</strong> Arrow Keys or WASD to move</p>
+            <p><strong>Keyboard:</strong> Arrow Keys or WASD to move</p>
             <p>Page Up / Page Down to adjust camera (all the way down = first person!)</p>
+            <p><strong>Touch/iPad:</strong> Virtual joystick to move, ▲▼ buttons for camera</p>
             <p>Collect all items and return to your bed to win!</p>
             <p>If a monster catches you, you'll drop an item. No items = Game Over!</p>
         </div>
@@ -1678,6 +1786,141 @@
 
         // Start preview loop
         previewLoop();
+
+        // ========== TOUCH CONTROLS ==========
+
+        // Fullscreen toggle
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen(); // Safari
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen(); // Safari
+                }
+            }
+        }
+        window.toggleFullscreen = toggleFullscreen;
+
+        // Virtual Joystick
+        const joystickArea = document.getElementById('joystickArea');
+        const joystickKnob = document.getElementById('joystickKnob');
+        let joystickActive = false;
+        let joystickCenter = { x: 0, y: 0 };
+        const joystickMaxDist = 45;
+
+        // Touch input state (mimics keyboard)
+        let touchInput = { forward: 0, strafe: 0 };
+
+        joystickArea.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            joystickActive = true;
+            const rect = joystickArea.getBoundingClientRect();
+            joystickCenter = {
+                x: rect.left + rect.width / 2,
+                y: rect.top + rect.height / 2
+            };
+            handleJoystickMove(e.touches[0]);
+        });
+
+        joystickArea.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (joystickActive) {
+                handleJoystickMove(e.touches[0]);
+            }
+        });
+
+        joystickArea.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            joystickActive = false;
+            joystickKnob.style.transform = 'translate(-50%, -50%)';
+            touchInput.forward = 0;
+            touchInput.strafe = 0;
+        });
+
+        joystickArea.addEventListener('touchcancel', (e) => {
+            joystickActive = false;
+            joystickKnob.style.transform = 'translate(-50%, -50%)';
+            touchInput.forward = 0;
+            touchInput.strafe = 0;
+        });
+
+        function handleJoystickMove(touch) {
+            const dx = touch.clientX - joystickCenter.x;
+            const dy = touch.clientY - joystickCenter.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const clampedDist = Math.min(dist, joystickMaxDist);
+            const angle = Math.atan2(dy, dx);
+
+            const knobX = Math.cos(angle) * clampedDist;
+            const knobY = Math.sin(angle) * clampedDist;
+
+            joystickKnob.style.transform = `translate(calc(-50% + ${knobX}px), calc(-50% + ${knobY}px))`;
+
+            // Normalize to -1 to 1
+            const normalizedX = knobX / joystickMaxDist;
+            const normalizedY = knobY / joystickMaxDist;
+
+            // Apply deadzone
+            const deadzone = 0.15;
+            touchInput.strafe = Math.abs(normalizedX) > deadzone ? normalizedX : 0;
+            touchInput.forward = Math.abs(normalizedY) > deadzone ? -normalizedY : 0; // Invert Y
+        }
+
+        // Camera buttons
+        const camUpBtn = document.getElementById('camUpBtn');
+        const camDownBtn = document.getElementById('camDownBtn');
+
+        camUpBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            cameraHeight = Math.min(CAMERA_MAX_HEIGHT, cameraHeight + 3);
+        });
+
+        camDownBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            cameraHeight = Math.max(CAMERA_MIN_HEIGHT, cameraHeight - 3);
+        });
+
+        // Modify updateGame to use touch input
+        const originalUpdateGame = updateGame;
+        updateGame = function() {
+            // Apply touch input to game state keys simulation
+            if (touchInput.forward > 0.1) {
+                gameState.keys['KeyW'] = true;
+                gameState.keys['KeyS'] = false;
+            } else if (touchInput.forward < -0.1) {
+                gameState.keys['KeyW'] = false;
+                gameState.keys['KeyS'] = true;
+            } else if (joystickActive) {
+                gameState.keys['KeyW'] = false;
+                gameState.keys['KeyS'] = false;
+            }
+
+            if (touchInput.strafe > 0.1) {
+                gameState.keys['KeyD'] = true;
+                gameState.keys['KeyA'] = false;
+            } else if (touchInput.strafe < -0.1) {
+                gameState.keys['KeyD'] = false;
+                gameState.keys['KeyA'] = true;
+            } else if (joystickActive) {
+                gameState.keys['KeyD'] = false;
+                gameState.keys['KeyA'] = false;
+            }
+
+            originalUpdateGame();
+        };
+
+        // Prevent default touch behaviors to avoid scrolling
+        document.addEventListener('touchmove', (e) => {
+            if (gameState.running) {
+                e.preventDefault();
+            }
+        }, { passive: false });
     </script>
 </body>
 </html>
