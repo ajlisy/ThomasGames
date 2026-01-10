@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bedtime Berzerk 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a15;
+        }
+        #gameCanvas {
+            display: block;
+        }
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            color: white;
+            font-size: 18px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 10;
+        }
+        #inventory {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 15px;
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .inv-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: white;
+            font-size: 14px;
+        }
+        .inv-icon {
+            font-size: 20px;
+        }
+        #minimap {
+            position: absolute;
+            bottom: 60px;
+            right: 10px;
+            width: 120px;
+            height: 120px;
+            background: rgba(0,0,0,0.7);
+            border: 2px solid #4a4a6a;
+            border-radius: 8px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            padding: 4px;
+            z-index: 10;
+        }
+        .minimap-room {
+            background: #1a1a2e;
+            border-radius: 2px;
+            position: relative;
+        }
+        .minimap-room.lit {
+            background: #3a3a5a;
+        }
+        .minimap-room.bed {
+            border: 2px solid #ffcc00;
+        }
+        .minimap-player {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 12px solid #FFD700;
+            top: 50%;
+            left: 50%;
+            filter: drop-shadow(0 0 4px #FFD700);
+        }
+        .minimap-monster {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #FF0000;
+            border-radius: 50%;
+            box-shadow: 0 0 4px #FF0000;
+            animation: monster-pulse 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes monster-pulse {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+        #message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 32px;
+            text-align: center;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.9);
+            pointer-events: none;
+            z-index: 20;
+        }
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            z-index: 30;
+        }
+        #startScreen h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: #ffcc00;
+            text-shadow: 3px 3px 0 #ff6600, 6px 6px 0 #cc3300;
+        }
+        #startScreen .subtitle {
+            font-size: 24px;
+            color: #8B5CF6;
+            margin-bottom: 20px;
+        }
+        #startScreen p {
+            font-size: 18px;
+            margin-bottom: 10px;
+            max-width: 500px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        #startScreen .controls {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        #startScreen button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 24px;
+            background: linear-gradient(180deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        #startScreen button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+        #backButton {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 8px 16px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 40;
+            text-decoration: none;
+        }
+        #backButton:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .word-bubble {
+            position: absolute;
+            background: white;
+            color: #6B4BA6;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 15;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .word-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" id="backButton">Back to Arcade</a>
+    <canvas id="gameCanvas"></canvas>
+    <div id="ui">
+        <span id="timer">Time: 0:00</span>
+        <span id="itemCount">Items: 0/12</span>
+    </div>
+    <div id="inventory">
+        <div class="inv-item"><span class="inv-icon">🛏️</span><span id="pillowCount">0/9</span></div>
+        <div class="inv-item"><span class="inv-icon">🥤</span><span id="cupCount">0/1</span></div>
+        <div class="inv-item"><span class="inv-icon">🏋️</span><span id="weightCount">0/2</span></div>
+    </div>
+    <div id="minimap"></div>
+    <div id="message"></div>
+    <div id="startScreen">
+        <h1>Bedtime Berzerk</h1>
+        <div class="subtitle">3D Edition</div>
+        <p>It's bedtime, but you need to collect all your stuff first!</p>
+        <p>Gather 9 pillows, your Stanley cup, and 2 weights while avoiding the monsters lurking in the dark!</p>
+        <div class="controls">
+            <p><strong>Controls:</strong> Arrow Keys or WASD to move</p>
+            <p>Page Up / Page Down to adjust camera (all the way down = first person!)</p>
+            <p>Collect all items and return to your bed to win!</p>
+            <p>If a monster catches you, you'll drop an item. No items = Game Over!</p>
+        </div>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+    <script src="leaderboard.js"></script>
+    <script>
+        // Game constants
+        const ROOM_SIZE = 20;
+        const WALL_HEIGHT = 8;
+        const WALL_THICKNESS = 0.5;
+        const DOOR_WIDTH = 5;
+        const DOOR_HEIGHT = 6;
+        const PLAYER_SPEED = 0.15;
+        const MONSTER_SPEED = 0.08;
+        const PICKUP_RADIUS = 2;
+        const COLLISION_RADIUS = 1.8;
+        const MONSTER_CHASE_TIME = 8000;
+        const MAX_MONSTERS = 3;
+
+        const PILLOW_NAMES = [
+            'Louis', 'Carlos', 'Mufasa', 'Gregory', 'Stephen',
+            'Theodore', 'Winston', 'Reginald', 'Bartholomew'
+        ];
+
+        const MONSTER_TYPES = [
+            { name: 'Mummy', color: 0xD4C5A9, eyeColor: 0xFFFF00, bodyType: 'mummy', bandageColor: 0xE8DCC8 },
+            { name: 'Frankenstein', color: 0x4A7C4E, eyeColor: 0xFFFF00, bodyType: 'frankenstein', boltColor: 0x888888 },
+            { name: 'Dracula', color: 0x1a1a2e, eyeColor: 0xFF0000, bodyType: 'dracula', capeColor: 0x8B0000 },
+            { name: 'Zombie', color: 0x6B8E6B, eyeColor: 0xFFFFFF, bodyType: 'zombie', clothesColor: 0x4A4A4A },
+            { name: 'Ghost', color: 0xE8E8E8, eyeColor: 0x000000, bodyType: 'ghost' }
+        ];
+
+        const ROOM_COLORS = [
+            0x4A6670, 0x5D4E6D, 0x6B5344,
+            0x4D6A4D, 0x6A5A4D, 0x4D5A6A,
+            0x5A4D5A, 0x6A4D4D, 0x4D6A6A
+        ];
+
+        // Three.js setup
+        let scene, camera, renderer;
+        let playerMesh, playerGroup;
+        let roomLights = {};
+        let clock;
+
+        // Camera settings (adjustable with PageUp/PageDown)
+        let cameraHeight = 22;
+        const CAMERA_MIN_HEIGHT = 0; // 0 = first person mode
+        const CAMERA_MAX_HEIGHT = 40;
+        const FIRST_PERSON_THRESHOLD = 5; // Below this switches to first person
+
+        // Animation frame tracking to prevent multiple loops
+        let animationFrameId = null;
+
+        // Game state
+        let gameState = {
+            running: false,
+            won: false,
+            lost: false,
+            startTime: 0,
+            elapsedTime: 0,
+            player: { x: 0, z: 0, rotation: 0 },
+            bedPosition: { roomX: 0, roomY: 0 },
+            items: [],
+            collectedItems: { pillows: 0, cup: 0, weights: 0 },
+            monsters: [],
+            litSections: new Set(),
+            keys: {},
+            particles: [],
+            wordBubbles: []
+        };
+
+        // Initialize Three.js scene
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a2e);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500);
+            camera.position.set(0, 12, 15);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gameCanvas'), antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Lighting - brighter ambient for visibility
+            const ambientLight = new THREE.AmbientLight(0x404060, 0.8);
+            scene.add(ambientLight);
+
+            // Add directional light for overall illumination
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            dirLight.position.set(30, 50, 30);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            // Create toon gradient texture
+            window.toonGradient = createToonGradient();
+
+            clock = new THREE.Clock();
+
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function createToonGradient() {
+            const colors = new Uint8Array(4);
+            colors[0] = 60;
+            colors[1] = 120;
+            colors[2] = 180;
+            colors[3] = 255;
+            const gradientMap = new THREE.DataTexture(colors, 4, 1, THREE.LuminanceFormat);
+            gradientMap.needsUpdate = true;
+            return gradientMap;
+        }
+
+        // Create room environment
+        function createRooms() {
+            // Ground plane
+            const groundGeom = new THREE.PlaneGeometry(ROOM_SIZE * 3, ROOM_SIZE * 3);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e });
+            const ground = new THREE.Mesh(groundGeom, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.set(ROOM_SIZE * 1.5, 0, ROOM_SIZE * 1.5);
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Create each room
+            for (let rx = 0; rx < 3; rx++) {
+                for (let ry = 0; ry < 3; ry++) {
+                    createRoom(rx, ry);
+                }
+            }
+        }
+
+        function createRoom(roomX, roomY) {
+            const offsetX = roomX * ROOM_SIZE;
+            const offsetZ = roomY * ROOM_SIZE;
+            const roomColor = ROOM_COLORS[roomY * 3 + roomX];
+
+            // Room floor
+            const floorGeom = new THREE.PlaneGeometry(ROOM_SIZE - 0.2, ROOM_SIZE - 0.2);
+            const floorMat = new THREE.MeshStandardMaterial({ color: roomColor });
+            const floor = new THREE.Mesh(floorGeom, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.set(offsetX + ROOM_SIZE / 2, 0.01, offsetZ + ROOM_SIZE / 2);
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // Walls
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x2a2a4a });
+
+            // North wall (if at edge or no door)
+            if (roomY === 0) {
+                createWall(offsetX + ROOM_SIZE / 2, offsetZ, ROOM_SIZE, wallMat, false);
+            } else {
+                // Wall with door
+                createWallWithDoor(offsetX + ROOM_SIZE / 2, offsetZ, ROOM_SIZE, wallMat, false);
+            }
+
+            // South wall
+            if (roomY === 2) {
+                createWall(offsetX + ROOM_SIZE / 2, offsetZ + ROOM_SIZE, ROOM_SIZE, wallMat, false);
+            }
+
+            // West wall
+            if (roomX === 0) {
+                createWall(offsetX, offsetZ + ROOM_SIZE / 2, ROOM_SIZE, wallMat, true);
+            } else {
+                createWallWithDoor(offsetX, offsetZ + ROOM_SIZE / 2, ROOM_SIZE, wallMat, true);
+            }
+
+            // East wall
+            if (roomX === 2) {
+                createWall(offsetX + ROOM_SIZE, offsetZ + ROOM_SIZE / 2, ROOM_SIZE, wallMat, true);
+            }
+
+            // Room light (initially off, brighter when on)
+            const light = new THREE.PointLight(0xFFE4B5, 0, 35);
+            light.position.set(offsetX + ROOM_SIZE / 2, WALL_HEIGHT - 1, offsetZ + ROOM_SIZE / 2);
+            light.castShadow = true;
+            light.shadow.mapSize.width = 512;
+            light.shadow.mapSize.height = 512;
+            scene.add(light);
+            roomLights[`${roomX},${roomY}`] = light;
+        }
+
+        function createWall(x, z, length, material, isVertical) {
+            const wallGeom = new THREE.BoxGeometry(
+                isVertical ? WALL_THICKNESS : length,
+                WALL_HEIGHT,
+                isVertical ? length : WALL_THICKNESS
+            );
+            const wall = new THREE.Mesh(wallGeom, material);
+            wall.position.set(x, WALL_HEIGHT / 2, z);
+            wall.castShadow = true;
+            wall.receiveShadow = true;
+            scene.add(wall);
+        }
+
+        function createWallWithDoor(x, z, length, material, isVertical) {
+            const sideLength = (length - DOOR_WIDTH) / 2;
+
+            // Left/bottom side
+            const wall1Geom = new THREE.BoxGeometry(
+                isVertical ? WALL_THICKNESS : sideLength,
+                WALL_HEIGHT,
+                isVertical ? sideLength : WALL_THICKNESS
+            );
+            const wall1 = new THREE.Mesh(wall1Geom, material);
+            const offset1 = -(length / 2) + sideLength / 2;
+            wall1.position.set(
+                x + (isVertical ? 0 : offset1),
+                WALL_HEIGHT / 2,
+                z + (isVertical ? offset1 : 0)
+            );
+            wall1.castShadow = true;
+            scene.add(wall1);
+
+            // Right/top side
+            const wall2 = new THREE.Mesh(wall1Geom, material);
+            const offset2 = (length / 2) - sideLength / 2;
+            wall2.position.set(
+                x + (isVertical ? 0 : offset2),
+                WALL_HEIGHT / 2,
+                z + (isVertical ? offset2 : 0)
+            );
+            wall2.castShadow = true;
+            scene.add(wall2);
+
+            // Top of door
+            const topGeom = new THREE.BoxGeometry(
+                isVertical ? WALL_THICKNESS : DOOR_WIDTH,
+                WALL_HEIGHT - DOOR_HEIGHT,
+                isVertical ? DOOR_WIDTH : WALL_THICKNESS
+            );
+            const topWall = new THREE.Mesh(topGeom, material);
+            topWall.position.set(x, DOOR_HEIGHT + (WALL_HEIGHT - DOOR_HEIGHT) / 2, z);
+            topWall.castShadow = true;
+            scene.add(topWall);
+        }
+
+        // Create player character
+        function createPlayer() {
+            playerGroup = new THREE.Group();
+
+            // Body (capsule-like)
+            const bodyGeom = new THREE.CapsuleGeometry(0.5, 1, 8, 16);
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3498db });
+            const body = new THREE.Mesh(bodyGeom, bodyMat);
+            body.position.y = 1.2;
+            body.castShadow = true;
+            playerGroup.add(body);
+
+            // Head
+            const headGeom = new THREE.SphereGeometry(0.5, 16, 16);
+            const headMat = new THREE.MeshStandardMaterial({ color: 0xFFDBAC });
+            const head = new THREE.Mesh(headGeom, headMat);
+            head.position.y = 2.3;
+            head.castShadow = true;
+            playerGroup.add(head);
+
+            // Eyes
+            const eyeGeom = new THREE.SphereGeometry(0.1, 8, 8);
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const leftEye = new THREE.Mesh(eyeGeom, eyeMat);
+            leftEye.position.set(-0.15, 2.35, 0.4);
+            playerGroup.add(leftEye);
+            const rightEye = new THREE.Mesh(eyeGeom, eyeMat);
+            rightEye.position.set(0.15, 2.35, 0.4);
+            playerGroup.add(rightEye);
+
+            // Hair
+            const hairGeom = new THREE.SphereGeometry(0.52, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+            const hairMat = new THREE.MeshStandardMaterial({ color: 0x4a3728 });
+            const hair = new THREE.Mesh(hairGeom, hairMat);
+            hair.position.y = 2.35;
+            hair.castShadow = true;
+            playerGroup.add(hair);
+
+            // Player glow
+            const glowGeom = new THREE.SphereGeometry(1.5, 16, 16);
+            const glowMat = new THREE.MeshBasicMaterial({
+                color: 0xFFD700,
+                transparent: true,
+                opacity: 0.15
+            });
+            const glow = new THREE.Mesh(glowGeom, glowMat);
+            glow.position.y = 1.5;
+            playerGroup.add(glow);
+
+            scene.add(playerGroup);
+            playerMesh = playerGroup;
+        }
+
+        // Create bed marker
+        function createBed(roomX, roomY) {
+            const bedGroup = new THREE.Group();
+            const x = roomX * ROOM_SIZE + ROOM_SIZE / 2;
+            const z = roomY * ROOM_SIZE + ROOM_SIZE / 2;
+
+            // Bed frame
+            const frameGeom = new THREE.BoxGeometry(3, 0.5, 4);
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+            const frame = new THREE.Mesh(frameGeom, frameMat);
+            frame.position.y = 0.25;
+            frame.castShadow = true;
+            bedGroup.add(frame);
+
+            // Mattress
+            const mattressGeom = new THREE.BoxGeometry(2.8, 0.4, 3.8);
+            const mattressMat = new THREE.MeshStandardMaterial({ color: 0xF5F5DC });
+            const mattress = new THREE.Mesh(mattressGeom, mattressMat);
+            mattress.position.y = 0.7;
+            mattress.castShadow = true;
+            bedGroup.add(mattress);
+
+            // Pillow on bed
+            const pillowGeom = new THREE.BoxGeometry(2, 0.3, 0.8);
+            const pillowMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF });
+            const pillow = new THREE.Mesh(pillowGeom, pillowMat);
+            pillow.position.set(0, 1, -1.3);
+            pillow.castShadow = true;
+            bedGroup.add(pillow);
+
+            // Blanket
+            const blanketGeom = new THREE.BoxGeometry(2.6, 0.2, 2.5);
+            const blanketMat = new THREE.MeshStandardMaterial({ color: 0x6B5B95 });
+            const blanket = new THREE.Mesh(blanketGeom, blanketMat);
+            blanket.position.set(0, 1, 0.5);
+            blanket.castShadow = true;
+            bedGroup.add(blanket);
+
+            // Glow ring around bed
+            const ringGeom = new THREE.RingGeometry(3.5, 4, 32);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0xFFCC00,
+                transparent: true,
+                opacity: 0.3,
+                side: THREE.DoubleSide
+            });
+            const ring = new THREE.Mesh(ringGeom, ringMat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.y = 0.02;
+            bedGroup.add(ring);
+
+            bedGroup.position.set(x, 0, z);
+            scene.add(bedGroup);
+
+            return bedGroup;
+        }
+
+        // Create collectible items
+        function createPillow(x, z, name) {
+            const group = new THREE.Group();
+
+            const pillowGeom = new THREE.BoxGeometry(0.8, 0.4, 0.6);
+            // Round the edges by scaling
+            const pillowMat = new THREE.MeshStandardMaterial({ color: 0xF8F8FF });
+            const pillow = new THREE.Mesh(pillowGeom, pillowMat);
+            pillow.castShadow = true;
+            group.add(pillow);
+
+            // Glow
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.3 });
+            const glow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), glowMat);
+            group.add(glow);
+
+            group.position.set(x, 0.5, z);
+            group.userData = { type: 'pillow', name: name };
+            scene.add(group);
+
+            return group;
+        }
+
+        function createStanleyCup(x, z) {
+            const group = new THREE.Group();
+
+            // Cup body (tapered cylinder)
+            const cupGeom = new THREE.CylinderGeometry(0.3, 0.2, 1.2, 16);
+            const cupMat = new THREE.MeshStandardMaterial({ color: 0x5CBCB8 });
+            const cup = new THREE.Mesh(cupGeom, cupMat);
+            cup.position.y = 0.6;
+            cup.castShadow = true;
+            group.add(cup);
+
+            // Lid
+            const lidGeom = new THREE.CylinderGeometry(0.35, 0.35, 0.15, 16);
+            const lidMat = new THREE.MeshStandardMaterial({ color: 0x4AADAD });
+            const lid = new THREE.Mesh(lidGeom, lidMat);
+            lid.position.y = 1.28;
+            lid.castShadow = true;
+            group.add(lid);
+
+            // Straw
+            const strawGeom = new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8);
+            const straw = new THREE.Mesh(strawGeom, cupMat);
+            straw.position.set(0.1, 1.6, 0);
+            group.add(straw);
+
+            // Handle
+            const handleGeom = new THREE.TorusGeometry(0.2, 0.05, 8, 16, Math.PI);
+            const handle = new THREE.Mesh(handleGeom, lidMat);
+            handle.position.set(0.45, 0.7, 0);
+            handle.rotation.z = Math.PI / 2;
+            group.add(handle);
+
+            // Glow
+            const glowMat = new THREE.MeshBasicMaterial({ color: 0x5CBCB8, transparent: true, opacity: 0.3 });
+            const glow = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 8), glowMat);
+            glow.position.y = 0.6;
+            group.add(glow);
+
+            group.position.set(x, 0, z);
+            group.userData = { type: 'cup' };
+            scene.add(group);
+
+            return group;
+        }
+
+        function createDumbbell(x, z, color) {
+            const group = new THREE.Group();
+            const hexColor = color === 'blue' ? 0x2563EB : 0xF97316;
+
+            // Left weight
+            const weightGeom = new THREE.SphereGeometry(0.25, 8, 8);
+            const weightMat = new THREE.MeshStandardMaterial({ color: hexColor });
+            const leftWeight = new THREE.Mesh(weightGeom, weightMat);
+            leftWeight.position.set(-0.4, 0, 0);
+            leftWeight.castShadow = true;
+            group.add(leftWeight);
+
+            // Right weight
+            const rightWeight = new THREE.Mesh(weightGeom, weightMat);
+            rightWeight.position.set(0.4, 0, 0);
+            rightWeight.castShadow = true;
+            group.add(rightWeight);
+
+            // Handle
+            const handleGeom = new THREE.CylinderGeometry(0.08, 0.08, 0.6, 8);
+            const handleMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+            const handle = new THREE.Mesh(handleGeom, handleMat);
+            handle.rotation.z = Math.PI / 2;
+            handle.castShadow = true;
+            group.add(handle);
+
+            // Glow
+            const glowMat = new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.3 });
+            const glow = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), glowMat);
+            group.add(glow);
+
+            group.position.set(x, 0.3, z);
+            group.userData = { type: 'weight', color: color };
+            scene.add(group);
+
+            return group;
+        }
+
+        // Create monster
+        function createMonster(type) {
+            const group = new THREE.Group();
+            const mat = new THREE.MeshStandardMaterial({ color: type.color });
+
+            let bodyMesh;
+            let eyeYOffset = 2.4;
+            let eyeZOffset = 0.5;
+
+            if (type.bodyType === 'mummy') {
+                // Mummy - wrapped humanoid
+                const bodyGeom = new THREE.CapsuleGeometry(0.6, 1.8, 8, 16);
+                bodyMesh = new THREE.Mesh(bodyGeom, mat);
+                bodyMesh.position.y = 1.5;
+                group.add(bodyMesh);
+
+                // Head
+                const headGeom = new THREE.SphereGeometry(0.5, 16, 16);
+                const head = new THREE.Mesh(headGeom, mat);
+                head.position.y = 2.8;
+                head.castShadow = true;
+                group.add(head);
+
+                // Bandage wraps (rings around body)
+                const bandageMat = new THREE.MeshStandardMaterial({ color: type.bandageColor });
+                for (let i = 0; i < 6; i++) {
+                    const bandageGeom = new THREE.TorusGeometry(0.65, 0.08, 4, 16);
+                    const bandage = new THREE.Mesh(bandageGeom, bandageMat);
+                    bandage.position.y = 0.5 + i * 0.4;
+                    bandage.rotation.x = Math.PI / 2 + (Math.random() - 0.5) * 0.3;
+                    group.add(bandage);
+                }
+
+                // Arms reaching out
+                const armGeom = new THREE.CapsuleGeometry(0.15, 0.8, 4, 8);
+                const leftArm = new THREE.Mesh(armGeom, mat);
+                leftArm.position.set(-0.9, 1.8, 0.3);
+                leftArm.rotation.z = Math.PI / 3;
+                leftArm.rotation.x = -0.3;
+                group.add(leftArm);
+                const rightArm = new THREE.Mesh(armGeom, mat);
+                rightArm.position.set(0.9, 1.8, 0.3);
+                rightArm.rotation.z = -Math.PI / 3;
+                rightArm.rotation.x = -0.3;
+                group.add(rightArm);
+
+                eyeYOffset = 2.9;
+
+            } else if (type.bodyType === 'frankenstein') {
+                // Frankenstein - big blocky body with flat top head
+                const bodyGeom = new THREE.BoxGeometry(1.4, 2, 0.8);
+                bodyMesh = new THREE.Mesh(bodyGeom, mat);
+                bodyMesh.position.y = 1.2;
+                group.add(bodyMesh);
+
+                // Flat top head
+                const headGeom = new THREE.BoxGeometry(0.9, 0.8, 0.7);
+                const head = new THREE.Mesh(headGeom, mat);
+                head.position.y = 2.6;
+                head.castShadow = true;
+                group.add(head);
+
+                // Neck bolts
+                const boltMat = new THREE.MeshStandardMaterial({ color: type.boltColor });
+                const boltGeom = new THREE.CylinderGeometry(0.1, 0.1, 0.4, 8);
+                const leftBolt = new THREE.Mesh(boltGeom, boltMat);
+                leftBolt.position.set(-0.55, 2.3, 0);
+                leftBolt.rotation.z = Math.PI / 2;
+                group.add(leftBolt);
+                const rightBolt = new THREE.Mesh(boltGeom, boltMat);
+                rightBolt.position.set(0.55, 2.3, 0);
+                rightBolt.rotation.z = Math.PI / 2;
+                group.add(rightBolt);
+
+                // Stitches on forehead (line)
+                const stitchMat = new THREE.MeshBasicMaterial({ color: 0x333333 });
+                const stitchGeom = new THREE.BoxGeometry(0.5, 0.05, 0.05);
+                const stitch = new THREE.Mesh(stitchGeom, stitchMat);
+                stitch.position.set(0, 2.85, 0.36);
+                group.add(stitch);
+
+                // Big boots
+                const bootGeom = new THREE.BoxGeometry(0.5, 0.3, 0.7);
+                const bootMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+                const leftBoot = new THREE.Mesh(bootGeom, bootMat);
+                leftBoot.position.set(-0.4, 0.15, 0.1);
+                group.add(leftBoot);
+                const rightBoot = new THREE.Mesh(bootGeom, bootMat);
+                rightBoot.position.set(0.4, 0.15, 0.1);
+                group.add(rightBoot);
+
+                eyeYOffset = 2.65;
+                eyeZOffset = 0.36;
+
+            } else if (type.bodyType === 'dracula') {
+                // Dracula - tall with cape
+                const bodyGeom = new THREE.CapsuleGeometry(0.4, 1.5, 8, 16);
+                bodyMesh = new THREE.Mesh(bodyGeom, mat);
+                bodyMesh.position.y = 1.3;
+                group.add(bodyMesh);
+
+                // Cape
+                const capeMat = new THREE.MeshStandardMaterial({
+                    color: type.capeColor,
+                    side: THREE.DoubleSide
+                });
+                const capeGeom = new THREE.ConeGeometry(1.2, 2.5, 8, 1, true);
+                const cape = new THREE.Mesh(capeGeom, capeMat);
+                cape.position.y = 1.5;
+                cape.position.z = -0.2;
+                group.add(cape);
+
+                // Head
+                const headGeom = new THREE.SphereGeometry(0.4, 16, 16);
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xE8D8D8 });
+                const head = new THREE.Mesh(headGeom, skinMat);
+                head.position.y = 2.5;
+                head.castShadow = true;
+                group.add(head);
+
+                // Slicked back hair
+                const hairGeom = new THREE.SphereGeometry(0.42, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+                const hair = new THREE.Mesh(hairGeom, hairMat);
+                hair.position.y = 2.55;
+                group.add(hair);
+
+                // Fangs
+                const fangGeom = new THREE.ConeGeometry(0.05, 0.15, 4);
+                const fangMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF });
+                const leftFang = new THREE.Mesh(fangGeom, fangMat);
+                leftFang.position.set(-0.1, 2.2, 0.35);
+                leftFang.rotation.x = Math.PI;
+                group.add(leftFang);
+                const rightFang = new THREE.Mesh(fangGeom, fangMat);
+                rightFang.position.set(0.1, 2.2, 0.35);
+                rightFang.rotation.x = Math.PI;
+                group.add(rightFang);
+
+                eyeYOffset = 2.55;
+                eyeZOffset = 0.35;
+
+            } else if (type.bodyType === 'zombie') {
+                // Zombie - hunched, torn clothes
+                const bodyGeom = new THREE.CapsuleGeometry(0.5, 1.2, 8, 16);
+                bodyMesh = new THREE.Mesh(bodyGeom, mat);
+                bodyMesh.position.y = 1.1;
+                bodyMesh.rotation.x = 0.3; // hunched forward
+                group.add(bodyMesh);
+
+                // Tattered shirt
+                const shirtMat = new THREE.MeshStandardMaterial({ color: type.clothesColor });
+                const shirtGeom = new THREE.BoxGeometry(1.1, 0.8, 0.6);
+                const shirt = new THREE.Mesh(shirtGeom, shirtMat);
+                shirt.position.y = 1.3;
+                shirt.position.z = 0.2;
+                group.add(shirt);
+
+                // Head (tilted)
+                const headGeom = new THREE.SphereGeometry(0.45, 16, 16);
+                const head = new THREE.Mesh(headGeom, mat);
+                head.position.y = 2.2;
+                head.position.z = 0.3;
+                head.rotation.z = 0.2; // tilted
+                head.castShadow = true;
+                group.add(head);
+
+                // Messy hair
+                const hairMat = new THREE.MeshStandardMaterial({ color: 0x3D3D3D });
+                for (let i = 0; i < 5; i++) {
+                    const hairGeom = new THREE.ConeGeometry(0.1, 0.3, 4);
+                    const hair = new THREE.Mesh(hairGeom, hairMat);
+                    hair.position.set(
+                        (Math.random() - 0.5) * 0.4,
+                        2.5 + Math.random() * 0.2,
+                        0.3 + (Math.random() - 0.5) * 0.3
+                    );
+                    hair.rotation.x = Math.random() - 0.5;
+                    hair.rotation.z = Math.random() - 0.5;
+                    group.add(hair);
+                }
+
+                // Arms reaching forward
+                const armGeom = new THREE.CapsuleGeometry(0.12, 0.7, 4, 8);
+                const leftArm = new THREE.Mesh(armGeom, mat);
+                leftArm.position.set(-0.6, 1.5, 0.6);
+                leftArm.rotation.x = -Math.PI / 3;
+                group.add(leftArm);
+                const rightArm = new THREE.Mesh(armGeom, mat);
+                rightArm.position.set(0.6, 1.5, 0.6);
+                rightArm.rotation.x = -Math.PI / 3;
+                group.add(rightArm);
+
+                eyeYOffset = 2.25;
+                eyeZOffset = 0.65;
+
+            } else { // ghost
+                // Ghost - floating sheet-like
+                const ghostGeom = new THREE.ConeGeometry(1, 2.5, 8, 1);
+                const ghostMat = new THREE.MeshStandardMaterial({
+                    color: type.color,
+                    transparent: true,
+                    opacity: 0.8
+                });
+                bodyMesh = new THREE.Mesh(ghostGeom, ghostMat);
+                bodyMesh.position.y = 1.5;
+                bodyMesh.rotation.x = Math.PI; // point up
+                group.add(bodyMesh);
+
+                // Wavy bottom edges
+                const waveMat = new THREE.MeshStandardMaterial({
+                    color: type.color,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                for (let i = 0; i < 4; i++) {
+                    const waveGeom = new THREE.ConeGeometry(0.3, 0.6, 4);
+                    const wave = new THREE.Mesh(waveGeom, waveMat);
+                    const angle = (i / 4) * Math.PI * 2;
+                    wave.position.set(Math.cos(angle) * 0.7, 0.3, Math.sin(angle) * 0.7);
+                    group.add(wave);
+                }
+
+                eyeYOffset = 2.2;
+                eyeZOffset = 0.6;
+            }
+
+            if (bodyMesh) {
+                bodyMesh.castShadow = true;
+            }
+
+            // Eyes (adjusted per monster type)
+            const eyeWhiteGeom = new THREE.SphereGeometry(0.2, 8, 8);
+            const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+            const leftEyeWhite = new THREE.Mesh(eyeWhiteGeom, eyeWhiteMat);
+            leftEyeWhite.position.set(-0.2, eyeYOffset, eyeZOffset);
+            group.add(leftEyeWhite);
+            const rightEyeWhite = new THREE.Mesh(eyeWhiteGeom, eyeWhiteMat);
+            rightEyeWhite.position.set(0.2, eyeYOffset, eyeZOffset);
+            group.add(rightEyeWhite);
+
+            // Glowing pupils
+            const pupilGeom = new THREE.SphereGeometry(0.1, 8, 8);
+            const pupilMat = new THREE.MeshBasicMaterial({ color: type.eyeColor });
+            const leftPupil = new THREE.Mesh(pupilGeom, pupilMat);
+            leftPupil.position.set(-0.2, eyeYOffset, eyeZOffset + 0.12);
+            group.add(leftPupil);
+            const rightPupil = new THREE.Mesh(pupilGeom, pupilMat);
+            rightPupil.position.set(0.2, eyeYOffset, eyeZOffset + 0.12);
+            group.add(rightPupil);
+
+            // Eerie glow
+            const glowMat = new THREE.MeshBasicMaterial({
+                color: type.eyeColor,
+                transparent: true,
+                opacity: 0.15
+            });
+            const glow = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 8), glowMat);
+            glow.position.y = 1.5;
+            group.add(glow);
+
+            group.userData = { type: type, bodyMesh: bodyMesh };
+            scene.add(group);
+
+            return group;
+        }
+
+        // Initialize game
+        function initGame() {
+            // Clear existing objects
+            while (scene.children.length > 0) {
+                scene.remove(scene.children[0]);
+            }
+            roomLights = {};
+
+            // Reset state
+            gameState = {
+                running: false,
+                won: false,
+                lost: false,
+                startTime: 0,
+                elapsedTime: 0,
+                player: { x: 0, z: 0, rotation: 0 },
+                bedPosition: { roomX: Math.floor(Math.random() * 3), roomY: Math.floor(Math.random() * 3) },
+                items: [],
+                collectedItems: { pillows: 0, cup: 0, weights: 0 },
+                monsters: [],
+                litSections: new Set(),
+                keys: {},
+                particles: [],
+                wordBubbles: []
+            };
+
+            // Recreate scene lighting
+            const ambientLight = new THREE.AmbientLight(0x404060, 0.8);
+            scene.add(ambientLight);
+
+            // Add directional light
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            dirLight.position.set(30, 50, 30);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            // Create environment
+            createRooms();
+            createPlayer();
+            createBed(gameState.bedPosition.roomX, gameState.bedPosition.roomY);
+
+            // Position player at bed
+            gameState.player.x = gameState.bedPosition.roomX * ROOM_SIZE + ROOM_SIZE / 2;
+            gameState.player.z = gameState.bedPosition.roomY * ROOM_SIZE + ROOM_SIZE / 2;
+            playerGroup.position.set(gameState.player.x, 0, gameState.player.z);
+
+            // Light starting room
+            const startKey = `${gameState.bedPosition.roomX},${gameState.bedPosition.roomY}`;
+            gameState.litSections.add(startKey);
+            roomLights[startKey].intensity = 2.5;
+
+            // Generate items
+            generateItems();
+
+            // Update minimap
+            updateMinimap();
+        }
+
+        function generateItems() {
+            const positions = [];
+
+            // Generate positions in each room
+            for (let rx = 0; rx < 3; rx++) {
+                for (let ry = 0; ry < 3; ry++) {
+                    // Skip bed room for initial placement
+                    if (rx === gameState.bedPosition.roomX && ry === gameState.bedPosition.roomY) continue;
+
+                    for (let i = 0; i < 2; i++) {
+                        positions.push({
+                            x: rx * ROOM_SIZE + 3 + Math.random() * (ROOM_SIZE - 6),
+                            z: ry * ROOM_SIZE + 3 + Math.random() * (ROOM_SIZE - 6),
+                            roomX: rx,
+                            roomY: ry
+                        });
+                    }
+                }
+            }
+
+            // Shuffle positions
+            for (let i = positions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [positions[i], positions[j]] = [positions[j], positions[i]];
+            }
+
+            // Shuffle pillow names
+            const shuffledNames = [...PILLOW_NAMES].sort(() => Math.random() - 0.5);
+
+            // Create items
+            let posIndex = 0;
+            let pillowIndex = 0;
+
+            // 9 Pillows
+            for (let i = 0; i < 9; i++) {
+                const pos = positions[posIndex++];
+                const mesh = createPillow(pos.x, pos.z, shuffledNames[pillowIndex++]);
+                gameState.items.push({
+                    mesh: mesh,
+                    type: 'pillow',
+                    name: mesh.userData.name,
+                    collected: false,
+                    roomX: pos.roomX,
+                    roomY: pos.roomY
+                });
+            }
+
+            // 1 Stanley Cup
+            const cupPos = positions[posIndex++];
+            const cupMesh = createStanleyCup(cupPos.x, cupPos.z);
+            gameState.items.push({
+                mesh: cupMesh,
+                type: 'cup',
+                collected: false,
+                roomX: cupPos.roomX,
+                roomY: cupPos.roomY
+            });
+
+            // 2 Dumbbells
+            const weight1Pos = positions[posIndex++];
+            const weight1Mesh = createDumbbell(weight1Pos.x, weight1Pos.z, 'blue');
+            gameState.items.push({
+                mesh: weight1Mesh,
+                type: 'weight',
+                color: 'blue',
+                collected: false,
+                roomX: weight1Pos.roomX,
+                roomY: weight1Pos.roomY
+            });
+
+            const weight2Pos = positions[posIndex++];
+            const weight2Mesh = createDumbbell(weight2Pos.x, weight2Pos.z, 'orange');
+            gameState.items.push({
+                mesh: weight2Mesh,
+                type: 'weight',
+                color: 'orange',
+                collected: false,
+                roomX: weight2Pos.roomX,
+                roomY: weight2Pos.roomY
+            });
+        }
+
+        function spawnMonsters() {
+            spawnSingleMonster();
+
+            setTimeout(() => {
+                if (gameState.running && gameState.monsters.length < MAX_MONSTERS) {
+                    spawnSingleMonster();
+                }
+            }, 5000);
+
+            setTimeout(() => {
+                if (gameState.running && gameState.monsters.length < MAX_MONSTERS) {
+                    spawnSingleMonster();
+                }
+            }, 12000);
+        }
+
+        function spawnSingleMonster() {
+            let spawnX, spawnZ;
+            let attempts = 0;
+
+            do {
+                const rx = Math.floor(Math.random() * 3);
+                const ry = Math.floor(Math.random() * 3);
+                spawnX = rx * ROOM_SIZE + ROOM_SIZE / 2;
+                spawnZ = ry * ROOM_SIZE + ROOM_SIZE / 2;
+                attempts++;
+            } while (attempts < 20 && distance3D(spawnX, spawnZ, gameState.player.x, gameState.player.z) < ROOM_SIZE);
+
+            const type = MONSTER_TYPES[Math.floor(Math.random() * MONSTER_TYPES.length)];
+            const mesh = createMonster(type);
+            mesh.position.set(spawnX, 0, spawnZ);
+
+            const monster = {
+                mesh: mesh,
+                type: type,
+                spawnTime: Date.now(),
+                active: true
+            };
+
+            gameState.monsters.push(monster);
+
+            setTimeout(() => swapMonster(monster), MONSTER_CHASE_TIME);
+        }
+
+        function swapMonster(monster) {
+            if (!gameState.running || !monster.active) return;
+
+            monster.active = false;
+            scene.remove(monster.mesh);
+
+            const index = gameState.monsters.indexOf(monster);
+            if (index > -1) {
+                gameState.monsters.splice(index, 1);
+            }
+
+            setTimeout(() => {
+                if (gameState.running && gameState.monsters.length < MAX_MONSTERS) {
+                    spawnSingleMonster();
+                }
+            }, 1000);
+        }
+
+        function distance3D(x1, z1, x2, z2) {
+            return Math.sqrt((x2 - x1) ** 2 + (z2 - z1) ** 2);
+        }
+
+        function startGame() {
+            // Cancel any existing animation loop
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            document.getElementById('startScreen').style.display = 'none';
+            initGame();
+            gameState.running = true;
+            gameState.startTime = Date.now();
+            spawnMonsters();
+            animate();
+        }
+
+        function updateGame() {
+            if (!gameState.running) return;
+
+            const delta = clock.getDelta();
+            gameState.elapsedTime = Date.now() - gameState.startTime;
+
+            // Player movement
+            let dx = 0, dz = 0;
+
+            if (cameraHeight < FIRST_PERSON_THRESHOLD) {
+                // First person mode - movement relative to facing direction
+                let forward = 0, strafe = 0;
+                if (gameState.keys['ArrowUp'] || gameState.keys['KeyW']) forward += PLAYER_SPEED;
+                if (gameState.keys['ArrowDown'] || gameState.keys['KeyS']) forward -= PLAYER_SPEED;
+                if (gameState.keys['ArrowLeft'] || gameState.keys['KeyA']) strafe -= PLAYER_SPEED;
+                if (gameState.keys['ArrowRight'] || gameState.keys['KeyD']) strafe += PLAYER_SPEED;
+
+                // Transform to world coordinates based on player rotation
+                const rot = gameState.player.rotation;
+                dx = -forward * Math.sin(rot) + strafe * Math.cos(rot);
+                dz = -forward * Math.cos(rot) - strafe * Math.sin(rot);
+            } else {
+                // Third person mode - world-space movement
+                if (gameState.keys['ArrowLeft'] || gameState.keys['KeyA']) dx -= PLAYER_SPEED;
+                if (gameState.keys['ArrowRight'] || gameState.keys['KeyD']) dx += PLAYER_SPEED;
+                if (gameState.keys['ArrowUp'] || gameState.keys['KeyW']) dz -= PLAYER_SPEED;
+                if (gameState.keys['ArrowDown'] || gameState.keys['KeyS']) dz += PLAYER_SPEED;
+            }
+
+            // Normalize diagonal movement
+            if (dx !== 0 && dz !== 0) {
+                dx *= 0.707;
+                dz *= 0.707;
+            }
+
+            // Calculate new position
+            let newX = gameState.player.x + dx;
+            let newZ = gameState.player.z + dz;
+
+            // Boundary checks
+            newX = Math.max(1, Math.min(ROOM_SIZE * 3 - 1, newX));
+            newZ = Math.max(1, Math.min(ROOM_SIZE * 3 - 1, newZ));
+
+            // Wall collision check
+            if (canMoveTo(newX, newZ)) {
+                gameState.player.x = newX;
+                gameState.player.z = newZ;
+
+                // Update rotation
+                if (cameraHeight < FIRST_PERSON_THRESHOLD) {
+                    // First person - turn with left/right keys (slower turn speed)
+                    if (gameState.keys['ArrowLeft'] || gameState.keys['KeyA']) {
+                        gameState.player.rotation += 0.025;
+                    }
+                    if (gameState.keys['ArrowRight'] || gameState.keys['KeyD']) {
+                        gameState.player.rotation -= 0.025;
+                    }
+                } else {
+                    // Third person - face movement direction
+                    if (dx !== 0 || dz !== 0) {
+                        gameState.player.rotation = Math.atan2(dx, dz);
+                    }
+                }
+            }
+
+            // Update player mesh
+            playerGroup.position.set(gameState.player.x, 0, gameState.player.z);
+            playerGroup.rotation.y = gameState.player.rotation;
+
+            // Bobbing animation when moving
+            if (dx !== 0 || dz !== 0) {
+                playerGroup.position.y = Math.sin(Date.now() * 0.01) * 0.1;
+            } else {
+                playerGroup.position.y = 0;
+            }
+
+            // Update lit sections
+            const currentRoomX = Math.floor(gameState.player.x / ROOM_SIZE);
+            const currentRoomY = Math.floor(gameState.player.z / ROOM_SIZE);
+            const roomKey = `${currentRoomX},${currentRoomY}`;
+
+            if (!gameState.litSections.has(roomKey)) {
+                gameState.litSections.add(roomKey);
+                // Animate light turning on
+                if (roomLights[roomKey]) {
+                    roomLights[roomKey].intensity = 2.5;
+                }
+                updateMinimap();
+            }
+
+            // Check item collection
+            for (const item of gameState.items) {
+                if (item.collected) continue;
+
+                // Only show items in lit rooms
+                const itemRoomKey = `${item.roomX},${item.roomY}`;
+                item.mesh.visible = gameState.litSections.has(itemRoomKey);
+
+                if (item.mesh.visible) {
+                    const dist = distance3D(
+                        gameState.player.x, gameState.player.z,
+                        item.mesh.position.x, item.mesh.position.z
+                    );
+
+                    if (dist < PICKUP_RADIUS) {
+                        collectItem(item);
+                    }
+                }
+            }
+
+            // Update monsters
+            for (const monster of gameState.monsters) {
+                if (!monster.active) continue;
+
+                // Move toward player
+                const dx = gameState.player.x - monster.mesh.position.x;
+                const dz = gameState.player.z - monster.mesh.position.z;
+                const dist = Math.sqrt(dx * dx + dz * dz);
+
+                if (dist > 0) {
+                    monster.mesh.position.x += (dx / dist) * MONSTER_SPEED;
+                    monster.mesh.position.z += (dz / dist) * MONSTER_SPEED;
+                    monster.mesh.rotation.y = Math.atan2(dx, dz);
+                }
+
+                // Wobble animation
+                monster.mesh.position.y = Math.sin(Date.now() * 0.005) * 0.2;
+                if (monster.mesh.userData.bodyMesh) {
+                    monster.mesh.userData.bodyMesh.scale.x = 1 + Math.sin(Date.now() * 0.008) * 0.1;
+                    monster.mesh.userData.bodyMesh.scale.z = 1 + Math.cos(Date.now() * 0.008) * 0.1;
+                }
+
+                // Check collision with player
+                if (distance3D(
+                    gameState.player.x, gameState.player.z,
+                    monster.mesh.position.x, monster.mesh.position.z
+                ) < COLLISION_RADIUS) {
+                    handleMonsterCatch(monster);
+                }
+            }
+
+            // Update camera
+            updateCamera();
+
+            // Update UI
+            updateUI();
+
+            // Check win condition
+            const totalCollected = gameState.collectedItems.pillows +
+                                   gameState.collectedItems.cup +
+                                   gameState.collectedItems.weights;
+
+            if (totalCollected === 12) {
+                // Must be close to the bed (within 4 units), not just in the same room
+                const bedX = gameState.bedPosition.roomX * ROOM_SIZE + ROOM_SIZE / 2;
+                const bedZ = gameState.bedPosition.roomY * ROOM_SIZE + ROOM_SIZE / 2;
+                const distToBed = distance3D(gameState.player.x, gameState.player.z, bedX, bedZ);
+
+                if (distToBed < 4) {
+                    gameState.won = true;
+                    gameState.running = false;
+                    if (typeof Leaderboard !== 'undefined') {
+                        Leaderboard.checkAndSubmitScore('bedtime-berzerk', gameState.elapsedTime);
+                    }
+                }
+            }
+        }
+
+        function canMoveTo(x, z) {
+            const roomX = Math.floor(x / ROOM_SIZE);
+            const roomZ = Math.floor(z / ROOM_SIZE);
+            const localX = x % ROOM_SIZE;
+            const localZ = z % ROOM_SIZE;
+
+            // Check boundaries
+            if (roomX < 0 || roomX > 2 || roomZ < 0 || roomZ > 2) return false;
+
+            const margin = 0.8;
+            const doorMin = (ROOM_SIZE - DOOR_WIDTH) / 2;
+            const doorMax = (ROOM_SIZE + DOOR_WIDTH) / 2;
+
+            // Check north wall
+            if (localZ < margin) {
+                if (roomZ === 0) return false; // Outer wall
+                if (localX < doorMin || localX > doorMax) return false; // No door
+            }
+
+            // Check south wall
+            if (localZ > ROOM_SIZE - margin) {
+                if (roomZ === 2) return false;
+                if (localX < doorMin || localX > doorMax) return false;
+            }
+
+            // Check west wall
+            if (localX < margin) {
+                if (roomX === 0) return false;
+                if (localZ < doorMin || localZ > doorMax) return false;
+            }
+
+            // Check east wall
+            if (localX > ROOM_SIZE - margin) {
+                if (roomX === 2) return false;
+                if (localZ < doorMin || localZ > doorMax) return false;
+            }
+
+            return true;
+        }
+
+        function collectItem(item) {
+            item.collected = true;
+            scene.remove(item.mesh);
+
+            if (item.type === 'pillow') {
+                gameState.collectedItems.pillows++;
+                showWordBubble(item.name);
+            } else if (item.type === 'cup') {
+                gameState.collectedItems.cup++;
+            } else if (item.type === 'weight') {
+                gameState.collectedItems.weights++;
+            }
+        }
+
+        function showWordBubble(text) {
+            const bubble = document.createElement('div');
+            bubble.className = 'word-bubble';
+            bubble.textContent = text;
+            document.body.appendChild(bubble);
+
+            // Position above player
+            const vector = new THREE.Vector3(gameState.player.x, 3, gameState.player.z);
+            vector.project(camera);
+
+            const x = (vector.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-(vector.y * 0.5) + 0.5) * window.innerHeight;
+
+            bubble.style.left = x + 'px';
+            bubble.style.top = (y - 50) + 'px';
+
+            // Animate and remove
+            setTimeout(() => {
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'translateY(-30px)';
+            }, 1500);
+
+            setTimeout(() => {
+                bubble.remove();
+            }, 2000);
+        }
+
+        function handleMonsterCatch(monster) {
+            const totalItems = gameState.collectedItems.pillows +
+                               gameState.collectedItems.cup +
+                               gameState.collectedItems.weights;
+
+            if (totalItems === 0) {
+                gameState.lost = true;
+                gameState.running = false;
+                return;
+            }
+
+            // Lose a random item
+            const itemTypes = [];
+            if (gameState.collectedItems.pillows > 0) itemTypes.push('pillow');
+            if (gameState.collectedItems.cup > 0) itemTypes.push('cup');
+            if (gameState.collectedItems.weights > 0) itemTypes.push('weight');
+
+            const lostType = itemTypes[Math.floor(Math.random() * itemTypes.length)];
+
+            if (lostType === 'pillow') gameState.collectedItems.pillows--;
+            else if (lostType === 'cup') gameState.collectedItems.cup--;
+            else if (lostType === 'weight') gameState.collectedItems.weights--;
+
+            // Drop item near player
+            const dropX = gameState.player.x + (Math.random() - 0.5) * 5;
+            const dropZ = gameState.player.z + (Math.random() - 0.5) * 5;
+            const roomX = Math.floor(dropX / ROOM_SIZE);
+            const roomZ = Math.floor(dropZ / ROOM_SIZE);
+
+            let mesh;
+            if (lostType === 'pillow') {
+                const name = PILLOW_NAMES[Math.floor(Math.random() * PILLOW_NAMES.length)];
+                mesh = createPillow(dropX, dropZ, name);
+                gameState.items.push({ mesh, type: 'pillow', name, collected: false, roomX, roomY: roomZ });
+            } else if (lostType === 'cup') {
+                mesh = createStanleyCup(dropX, dropZ);
+                gameState.items.push({ mesh, type: 'cup', collected: false, roomX, roomY: roomZ });
+            } else {
+                const color = Math.random() > 0.5 ? 'blue' : 'orange';
+                mesh = createDumbbell(dropX, dropZ, color);
+                gameState.items.push({ mesh, type: 'weight', color, collected: false, roomX, roomY: roomZ });
+            }
+
+            // Knockback player
+            const dx = gameState.player.x - monster.mesh.position.x;
+            const dz = gameState.player.z - monster.mesh.position.z;
+            const dist = Math.sqrt(dx * dx + dz * dz);
+            gameState.player.x += (dx / dist) * 5;
+            gameState.player.z += (dz / dist) * 5;
+
+            // Keep in bounds
+            gameState.player.x = Math.max(1, Math.min(ROOM_SIZE * 3 - 1, gameState.player.x));
+            gameState.player.z = Math.max(1, Math.min(ROOM_SIZE * 3 - 1, gameState.player.z));
+
+            // Push monster back
+            monster.mesh.position.x -= (dx / dist) * 8;
+            monster.mesh.position.z -= (dz / dist) * 8;
+        }
+
+        function updateCamera() {
+            if (cameraHeight < FIRST_PERSON_THRESHOLD) {
+                // First person mode - camera at player's eye level
+                const eyeHeight = 2.2;
+                const lookDistance = 10;
+
+                // Calculate look direction based on player rotation
+                const lookX = gameState.player.x - Math.sin(gameState.player.rotation) * lookDistance;
+                const lookZ = gameState.player.z - Math.cos(gameState.player.rotation) * lookDistance;
+
+                camera.position.lerp(new THREE.Vector3(
+                    gameState.player.x,
+                    eyeHeight,
+                    gameState.player.z
+                ), 0.15);
+                camera.lookAt(new THREE.Vector3(lookX, eyeHeight, lookZ));
+
+                // Hide player model in first person
+                if (playerGroup) playerGroup.visible = false;
+            } else {
+                // Third person mode
+                const targetX = gameState.player.x;
+                const zOffset = 4 + (cameraHeight / 5);
+                const targetZ = gameState.player.z + zOffset;
+                const targetY = cameraHeight;
+
+                camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.08);
+                camera.lookAt(new THREE.Vector3(gameState.player.x, 0, gameState.player.z));
+
+                // Show player model in third person
+                if (playerGroup) playerGroup.visible = true;
+            }
+        }
+
+        function updateUI() {
+            const seconds = Math.floor(gameState.elapsedTime / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('timer').textContent = `Time: ${minutes}:${secs.toString().padStart(2, '0')}`;
+
+            const totalItems = gameState.collectedItems.pillows +
+                               gameState.collectedItems.cup +
+                               gameState.collectedItems.weights;
+            document.getElementById('itemCount').textContent = `Items: ${totalItems}/12`;
+            document.getElementById('pillowCount').textContent = `${gameState.collectedItems.pillows}/9`;
+            document.getElementById('cupCount').textContent = `${gameState.collectedItems.cup}/1`;
+            document.getElementById('weightCount').textContent = `${gameState.collectedItems.weights}/2`;
+
+            const messageEl = document.getElementById('message');
+            if (gameState.won) {
+                const finalTime = `${minutes}:${secs.toString().padStart(2, '0')}`;
+                messageEl.innerHTML = `🎉 YOU WIN! 🎉<br>Time: ${finalTime}<br><br>Press SPACE to play again`;
+            } else if (gameState.lost) {
+                messageEl.innerHTML = `💀 GAME OVER 💀<br>A monster got you!<br><br>Press SPACE to try again`;
+            } else if (totalItems === 12) {
+                messageEl.innerHTML = `All items collected!<br>Return to your BED! 🛏️`;
+            } else {
+                messageEl.textContent = '';
+            }
+        }
+
+        function updateMinimap() {
+            const minimap = document.getElementById('minimap');
+            minimap.innerHTML = '';
+
+            // Create room grid
+            const rooms = {};
+            for (let ry = 0; ry < 3; ry++) {
+                for (let rx = 0; rx < 3; rx++) {
+                    const room = document.createElement('div');
+                    room.className = 'minimap-room';
+
+                    const roomKey = `${rx},${ry}`;
+                    if (gameState.litSections.has(roomKey)) {
+                        room.classList.add('lit');
+                    }
+
+                    if (rx === gameState.bedPosition.roomX && ry === gameState.bedPosition.roomY) {
+                        room.classList.add('bed');
+                    }
+
+                    const currentRoomX = Math.floor(gameState.player.x / ROOM_SIZE);
+                    const currentRoomY = Math.floor(gameState.player.z / ROOM_SIZE);
+                    if (rx === currentRoomX && ry === currentRoomY) {
+                        const player = document.createElement('div');
+                        player.className = 'minimap-player';
+
+                        // Position within the room cell based on local position
+                        const localX = (gameState.player.x % ROOM_SIZE) / ROOM_SIZE;
+                        const localY = (gameState.player.z % ROOM_SIZE) / ROOM_SIZE;
+                        player.style.left = (localX * 100) + '%';
+                        player.style.top = (localY * 100) + '%';
+
+                        // Rotate arrow to show facing direction (convert from game rotation to CSS)
+                        const rotationDeg = -gameState.player.rotation * 180 / Math.PI;
+                        player.style.transform = `translate(-50%, -50%) rotate(${rotationDeg}deg)`;
+                        room.appendChild(player);
+                    }
+
+                    rooms[roomKey] = room;
+                    minimap.appendChild(room);
+                }
+            }
+
+            // Add monster dots
+            for (const monster of gameState.monsters) {
+                if (!monster.active) continue;
+
+                const monsterRoomX = Math.floor(monster.mesh.position.x / ROOM_SIZE);
+                const monsterRoomY = Math.floor(monster.mesh.position.z / ROOM_SIZE);
+                const roomKey = `${monsterRoomX},${monsterRoomY}`;
+
+                if (rooms[roomKey]) {
+                    const monsterDot = document.createElement('div');
+                    monsterDot.className = 'minimap-monster';
+
+                    // Position within the room cell based on local position
+                    const localX = (monster.mesh.position.x % ROOM_SIZE) / ROOM_SIZE;
+                    const localY = (monster.mesh.position.z % ROOM_SIZE) / ROOM_SIZE;
+                    monsterDot.style.left = (localX * 100) + '%';
+                    monsterDot.style.top = (localY * 100) + '%';
+
+                    rooms[roomKey].appendChild(monsterDot);
+                }
+            }
+        }
+
+        function animate() {
+            animationFrameId = requestAnimationFrame(animate);
+            updateGame();
+            updateMinimap();
+            renderer.render(scene, camera);
+        }
+
+        // Input handling
+        document.addEventListener('keydown', (e) => {
+            gameState.keys[e.code] = true;
+
+            if (e.code === 'Space' && (gameState.won || gameState.lost)) {
+                document.getElementById('startScreen').style.display = 'flex';
+            }
+
+            // Camera height adjustment
+            if (e.code === 'PageUp') {
+                cameraHeight = Math.min(CAMERA_MAX_HEIGHT, cameraHeight + 2);
+                e.preventDefault();
+            }
+            if (e.code === 'PageDown') {
+                cameraHeight = Math.max(CAMERA_MIN_HEIGHT, cameraHeight - 2);
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            gameState.keys[e.code] = false;
+        });
+
+        // Preview render loop (before game starts)
+        function previewLoop() {
+            if (!gameState.running) {
+                if (cameraHeight < FIRST_PERSON_THRESHOLD) {
+                    // First person preview
+                    camera.position.set(gameState.player.x, 2.2, gameState.player.z);
+                    camera.lookAt(gameState.player.x, 2.2, gameState.player.z - 10);
+                    if (playerGroup) playerGroup.visible = false;
+                } else {
+                    // Third person preview
+                    const zOffset = 4 + (cameraHeight / 5);
+                    camera.position.set(gameState.player.x, cameraHeight, gameState.player.z + zOffset);
+                    camera.lookAt(gameState.player.x, 0, gameState.player.z);
+                    if (playerGroup) playerGroup.visible = true;
+                }
+                renderer.render(scene, camera);
+                requestAnimationFrame(previewLoop);
+            }
+        }
+
+        // Initialize
+        initThree();
+        initGame();
+
+        // Start preview loop
+        previewLoop();
+    </script>
+</body>
+</html>
