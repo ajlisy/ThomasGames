@@ -412,9 +412,15 @@ function startDef(st){const o=G.opp.off;G.side='def';G.oR={};for(const p of POS)
 function toPreDef(){const tg=G.mark-G.los,w=PLAYS.map(p=>p.run?(tg<=3?3:tg>8?.6:1.4):1);let r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(r>w[i]){r-=w[i];i++}G.play=i;G.call=G.call||'man';build();defCalls()}
 function defCalls(){ov(`<div class="panel"><h2>${['','1st','2nd','3rd','4th'][G.down]} & ${G.mark>=100?'goal':G.mark-G.los} · ${G.opp.abbr} ball</h2><p class="muted">Pick a defensive call</p>${DEFCALLS.map(([k,n,d])=>`<button class="${k===G.call?'go ':''}big" data-act="dcall" data-k="${k}" style="text-align:left">${n}<br><span style="font:18px var(--vt)">${d}</span></button>`).join('')}</div>`,1)}
 function switchDef(){const e=E;if(!e)return;const tgt=e.ball?{x:e.ball.tx,y:e.ball.ty}:e.carrier||e.qb;let best=null,bd=99;for(const d of e.def){if(d.stun>e.t)continue;const q=dist(d,tgt);if(q<bd){bd=q;best=d}}if(best)e.user=best}
-function userDef(d,dt){if(G.side!=='def'||d!==E.user)return false;let dx,dy;const bk=d.blk>E.t&&E.phase!=='pre'&&E.off.some(o=>(o.role==='OL'||o.role==='RB')&&dist(o,d)<1.8),sl=bk?.18:d.slowT>E.t?.5:1;
- if(ptr){const w=toW(ptr);dx=w.x-d.x;dy=w.y-d.y;if(Math.hypot(dx,dy)<.4)return steer(d,d.x,d.y,0,40,dt),true}else{const k=kdir();if(!k)return false;dx=k[0];dy=k[1]}
- const n=Math.hypot(dx,dy)||1,lb=1+.55*Math.abs(dx/n),pv=Math.hypot(d.vx,d.vy);steer(d,d.x+dx/n*6,d.y+dy/n*6,d.spd*1.06*sl*lb,d.acc*3,dt);const v=Math.hypot(d.vx,d.vy),tv=Math.min(pv,d.spd*1.06*sl*lb);if(v>.01&&v<tv){d.vx*=tv/v;d.vy*=tv/v}return true}
+function userDef(d,dt){if(G.side!=='def'||d!==E.user)return false;if(E.phase==='pre')return false;const t=E.t;
+ // the player you control never runs on autopilot: no input means he glides to a stop where he is
+ let dx=0,dy=0;if(ptr){const w=toW(ptr);dx=w.x-d.x;dy=w.y-d.y;const q=Math.hypot(dx,dy);if(q<.4){dx=dy=0}else if(q<2){dx/=2;dy/=2}}else{const k=kdir();if(k){dx=k[0];dy=k[1]}}
+ const push=Math.hypot(dx,dy)>.01;
+ // pushing against a block sheds it fast, so you are never stuck for long
+ if(d.blk>t&&push)d.blk=Math.max(t,d.blk-dt*2.5);
+ const bk=d.blk>t,sl=bk?.45:d.slowT>t?.75:1,top=d.spd*1.12*sl;
+ if(!push){const f=Math.exp(-dt*9);d.vx*=f;d.vy*=f;return true}
+ const n=Math.hypot(dx,dy),m=Math.min(1,n),tx=dx/n*top*m,ty=dy/n*top*m,k=1-Math.exp(-dt*14);d.vx+=(tx-d.vx)*k;d.vy+=(ty-d.vy)*k;return true}
 function aiQB(dt){const e=E,qb=e.qb,t=e.t;steer(qb,qb.x,qb.y,0,30,dt);if(!e.readT)e.readT=rnd(1.1,2.3);
  const press=e.def.some(d=>d.kind==='dl'&&d.blk<=t&&dist(d,qb)<2.6);if(t<e.readT&&!(press&&t>.7))return;
  let best=null,bs=-9;for(const p of e.off){if(!p.elig)continue;let sep=99;for(const d of e.def)sep=Math.min(sep,dist(d,p));const sc=Math.min(sep,6)+(p.y-G.los)*.04;if(sc>bs){bs=sc;best=p}}
@@ -534,7 +540,7 @@ function defAI(d,dt){
  const e=E,t=e.t,L=G.los;
  if(d.stun>t){d.vx*=.93;d.vy*=.93;return}
  if(userDef(d,dt))return;
- if(e.phase==='run'&&!(e.run&&t<.85&&d.kind!=='dl'&&d.m!==e.carrier)){if(d.blk>t){d.vx*=.8;d.vy*=.8;return}const cc=e.carrier,q=dist(d,cc),ld=d.y<cc.y-1?Math.min(.25,q/d.spd):Math.min(.7,q/d.spd),hs=d.hustle?1.1:1;return steer(d,cc.x+cc.vx*ld,cc.y+cc.vy*ld,d.spd*hs,d.acc*(d.hustle?1.3:1),dt)}
+ if(e.phase==='run'&&!(e.run&&t<.85&&d.kind!=='dl'&&d.m!==e.carrier)){if(d.blk>t&&d.kind==='dl'&&dist(d,e.carrier)<3.2)d.blk=Math.min(d.blk,t+rnd(.05,.3));if(d.blk>t){d.vx*=.8;d.vy*=.8;return}const cc=e.carrier,q=dist(d,cc),ld=d.y<cc.y-1?Math.min(.25,q/d.spd):Math.min(.7,q/d.spd),hs=d.hustle?1.1:1;return steer(d,cc.x+cc.vx*ld,cc.y+cc.vy*ld,d.spd*hs,d.acc*(d.hustle?1.3:1),dt)}
  if(e.phase==='air'&&e.react&&e.react.includes(d)&&e.ball){const b=e.ball;const rt=t-e.throwT-(.6-defR()*.03);if(rt>0)return steer(d,b.tx,b.ty,d.spd*RTS*Math.min(1,.55+rt*.6),d.acc*.4,dt)}
  if(d.kind==='dl'){if(d.blk>t)return steer(d,d.x+(e.qb.x-d.x)*.05,L+.5,1.5,8,dt);if(e.phase==='live')return steer(d,e.qb.x,e.qb.y,d.spd,d.acc,dt);d.vx*=.9;d.vy*=.9;return}
  if(d.kind==='man'){const m=d.m,cu=clamp(4-t*1.5,G.side==='def'&&G.call==='zone'?2.6:G.side==='def'&&G.call==='blitz'?.6:.9,4);return steer(d,m.x+m.vx*.12,m.y+cu,d.spd*RTS,d.acc,dt)}
@@ -568,7 +574,7 @@ function update(dt){
  if(e.phase==='run'){const cc=e.carrier;
   if(cc.y>=100){dead('td','TOUCHDOWN!',cc.y);if(G.side!=='def')E.msg2=S.roster[cc.pos].name;return}
   if(cc.x<0||cc.x>FW)return dead('oob','',cc.y);
-  for(const d of e.def){if(d.stun>t||d.blk>t||dist(d,cc)>1.15)continue;if(cc.juke>t)continue;
+  for(const d of e.def){const rch=d===e.user&&G.side==='def'?1.35:1.15;if(d.stun>t||dist(d,cc)>rch)continue;if(d.blk>t&&(d.kind!=='dl'||dist(d,cc)>.9))continue;if(cc.juke>t)continue;
    if(Math.random()<.05+(offR(cc.pos)||4)*.01){d.stun=t+.45;d.hustle=1;toast('Broken tackle!');sfx('juke');continue}e.tk=d;return dead('tackle','',cc.y)}}
 }
 function resolvePlay(){
@@ -772,7 +778,7 @@ function hud(){
  if(h!==hudLast){$('#bug').innerHTML=h;hudLast=h}
  let k='',hint='';
  if(E&&G&&!ovOn&&!paused){
-  if(G.side==='def'){if(E.phase==='pre'){k=`<button data-act="dbook">Defense call</button><div class="pn"><small>Defense</small>${DEFCALLS.find(x=>x[0]===G.call)[1]}</div><div class="pn">Tap the field to snap</div>`;hint='Tap the field or press Space to snap. You control the defender with the yellow ring.'}else if(E.phase!=='dead'){k='<button class="go" data-act="swd">Switch player</button>';hint='Your defender has the yellow arrow. Hold where you want him to go, or use the arrows. Let go and he plays on his own. Space switches to the defender nearest the ball.'}else k='<div class="pn">Whistle</div>'}
+  if(G.side==='def'){if(E.phase==='pre'){k=`<button data-act="dbook">Defense call</button><div class="pn"><small>Defense</small>${DEFCALLS.find(x=>x[0]===G.call)[1]}</div><button data-act="pickd">Switch player</button><div class="pn">Tap the field to snap</div>`;hint='Tap the field or press Space to snap. Switch player picks who you control, linemen included.'}else if(E.phase!=='dead'){k='<button class="go" data-act="swd">Switch player</button>';hint='Your defender has the yellow arrow. Hold where you want him to go, or use the arrows. Let go and he stops where he is. Space switches to the defender nearest the ball.'}else k='<div class="pn">Whistle</div>'}
   else if(E.phase==='pre'){k=`<button data-act="book">Playbook</button><div class="pn"><small>${G.conv?'Two-point try':PLAYS[G.play].run?'Run play':'Pass play'}</small>${PLAYS[G.play].n}</div><div class="pn">Tap the field to snap</div>${fgOK()&&G.down<4?'<button class="alt" data-act="fg">FG</button>':''}`;hint='Tap the field or press Space to snap. Open the playbook to change the call.'}
   else if(E.phase==='live'&&!E.run){k='<div class="pn">Drop back</div>';hint='Tap where to throw, drag to fine-tune the arc, let go to throw. Keys 1 to 5 throw to that receiver; arrows scramble. C switches camera.'}
   else if(E.phase==='run'){k=`<button class="go" data-act="juke">Juke · ${E.jukes} left</button>`;hint='Hold where you want to run, or use the arrows. Space jukes.'}
@@ -845,7 +851,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'simgo':ov('');G.side='off';if(G.q>=5&&G.sc[0]!==G.sc[1])return endGame();if(G.simRet&&G.clock>0){const r=G.simRet;G.simRet=null;return kickReturn(G.simNext,r==='k'?'Kickoff!':'Punt return!')}G.simRet=null;if(G.simNext<1)G.simNext=25;G.los=G.simNext;G.down=1;G.mark=Math.min(100,G.los+10);return next('off');
   case'half':return defStart(25);
   case'pdef':return startDef(+b.dataset.st);case'sdef':ov('');return defSim(+b.dataset.st);
-  case'dcall':G.call=b.dataset.k;build();return ov('');case'swd':return switchDef();
+  case'dcall':G.call=b.dataset.k;build();return ov('');case'swd':return switchDef();case'pickd':{const o=[...E.def].sort((a,b)=>a.x-b.x);E.user=o[(o.indexOf(E.user)+1)%o.length];hudLast='';return}
   case'final':if(S.dyn)S.coins+=G.cpGain;else S.cp+=G.cpGain;advance(G.opp.id,G.sc[0],G.sc[1]);return hub();
   case'fs':return fsToggle();case'cam':return setView(view==='qb'?'side':'qb');case'pause':return pause();case'resume':return resume();
   case'snd':mute=!mute;hudLast='';if(paused)pause();return;
