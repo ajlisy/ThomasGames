@@ -186,8 +186,10 @@ const STOPS={curl:1,hitch:1};
 
 let joy=null,S=null,G=null,E=null,K=null,ptr=null,aim=null,paused=false,mute=false,cam=0,hudLast='',ctrlLast='',simT=0;
 const keys={};
-function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
-function save(){try{localStorage.setItem(S.dyn?KEYD:KEY,JSON.stringify(S))}catch(e){}}
+function load(k){let v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(e){}if(!v||!v.teams){try{v=JSON.parse(localStorage.getItem(k+'-bak'))||v}catch(e){}}return v}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+function save(){if(!S)return;const k=S.dyn?KEYD:KEY,j=JSON.stringify(S);try{localStorage.setItem(k,j);localStorage.setItem(k+'-bak',j)}catch(e){}}
+addEventListener('pagehide',()=>{if(S)save()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -841,7 +843,7 @@ function resume(){paused=false;ov('');if(E&&E.phase==='pre'&&G.side!=='def'&&G.d
 let resetArm=false;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;sfxUnlock();const a=b.dataset.act;
  switch(a){
-  case'title':return title();case'hub':return hub();case'newc':return pickTeam();case'newd':return createDyn();
+  case'title':return title();case'hub':return hub();case'newc':return pickTeam();case'newd':{const o=load(KEYD);if(o&&o.teams&&!b.dataset.ok){const t=o.teams[o.my];return ov(`<div class="panel center"><h2>Start over?</h2><p>You already have a dynasty: ${clean(t.name,40)}, ${t.w}-${t.l}, ${o.coins} coins and ${(o.cards||[]).length} players. Starting a new one erases it.</p><button class="go big" data-act="contd">Keep my dynasty</button><button class="big" data-act="newd" data-ok="1">Erase it and start over</button></div>`)}return createDyn()}
   case'contd':S=load(KEYD);migrateNames();return hub();case'contc':S=load(KEY);migrateNames();return hub();
   case'mkdyn':{const city=clean($('#dc-city').value,16)||'Thunder Valley',nick=clean($('#dc-nick').value,16)||'Thunder',ab=(clean($('#dc-abbr').value,3)||'TVT').toUpperCase(),c1=/^#[0-9a-f]{6}$/i.test($('#dc-c1').value)?$('#dc-c1').value:'#e8452c',c2=/^#[0-9a-f]{6}$/i.test($('#dc-c2').value)?$('#dc-c2').value:'#ffd23f';newDynasty(+$('#dc-slot').value,city,nick,ab,c1,c2);return lineup()}
   case'dteam':{const t=TEAMS[+b.dataset.i];newDynasty(+b.dataset.i,t.city,t.nick,t.abbr,t.c1,t.c2);return lineup()}case'customd':return customDyn();case'packs':return packs();case'open':return openPack(b.dataset.k);case'lineup':return lineup();case'slot':return lineup(b.dataset.k);
@@ -852,7 +854,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'play':return preGame();case'kgo':return startGame();case'roster':return roster();case'league':return league();case'mycards':return myCards();
   case'up':{const r=S.roster[b.dataset.k];if(S.cp>=r.ovr&&r.ovr<10){S.cp-=r.ovr;r.ovr++;syncMy();save();sfx('good')}return roster()}
   case'sign':{const f=S.fa[+b.dataset.i];if(f&&S.cp>=f.cost){S.cp-=f.cost;S.roster[f.pos]={name:f.name,ovr:f.ovr};S.fa.splice(+b.dataset.i,1);syncMy();save();sfx('good')}return roster()}
-  case'reset':if(!resetArm){resetArm=true;b.textContent='Tap again to erase this career';return}resetArm=false;const dk=S.dyn;S=null;try{localStorage.removeItem(dk?KEYD:KEY)}catch(e){}return dk?createDyn():pickTeam();
+  case'reset':if(!resetArm){resetArm=true;b.textContent='Tap again to erase this career';return}resetArm=false;const dk=S.dyn;S=null;try{localStorage.removeItem(dk?KEYD:KEY);localStorage.removeItem((dk?KEYD:KEY)+'-bak')}catch(e){}return dk?createDyn():pickTeam();
   case'nseason':return nextSeason();case'simpo':return simRest();case'simg':return simMine();
   case'prev':return cycle(-1);case'nextp':return cycle(1);case'snap':return snap();
   case'fg':return fgStart();case'kick':return kick();case'juke':return juke();
