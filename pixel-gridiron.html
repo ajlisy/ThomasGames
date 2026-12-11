@@ -252,7 +252,7 @@ const CPN={QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',
 const CPW=[['QB',1],['RB',1.2],['WR',2.6],['TE',1],['OL',1.3],['DL',1.3],['LB',1.1],['CB',1.2],['S',1],['K',.6]];
 const PACKS=[{k:'b',n:'Bronze pack',cost:100,cards:3,lo:3,hi:6,star:.04,col:'#c98b3a'},{k:'s',n:'Silver pack',cost:250,cards:4,lo:4,hi:8,star:.11,col:'#c0c6cc'},{k:'g',n:'Gold pack',cost:500,cards:5,lo:6,hi:9,star:.3,col:'#ffd23f'},{k:'p',n:'Platinum pack',cost:900,cards:5,lo:8,hi:10,star:.45,col:'#9fd3ff'},{k:'e',n:'Elite pack',cost:1600,cards:5,lo:9,hi:10,star:.8,col:'#c77dff'}];
 const slotPos=s=>s==='WR1'||s==='WR2'||s==='SLOT'?'WR':s,card=id=>S.cards.find(c=>c.id===id),clean=(v,n)=>String(v||'').replace(/[<>&"'`]/g,'').trim().slice(0,n);
-const chash=c=>{let h=7;for(const ch of (c.name||'')+c.pos+(c.id||0))h=(h*31+ch.charCodeAt(0))>>>0;return h},r100=c=>c.star?Math.min(99,92+(c.ovr-8)*3+chash(c)%3):Math.min(99,x10(c.ovr)+((c.id||0)*7)%3),x10=v=>clamp(Math.round(69+(v-1)*10/3),69,99);const cval=c=>c.ovr*10*(c.star?3:1),tier=c=>{const r=r100(c);return c.star||r>=97?'elite':r>=91?'plat':r>=85?'gold':r>=78?'silver':'bronze'},TIERN={bronze:'Bronze',silver:'Silver',gold:'Gold',plat:'Platinum',elite:'Elite'};
+const chash=c=>{let h=7;for(const ch of (c.name||'')+c.pos+(c.id||0))h=(h*31+ch.charCodeAt(0))>>>0;return h},r100=c=>c.star?Math.min(99,92+(c.ovr-8)*3+chash(c)%3):Math.min(99,x10(c.ovr)+((c.id||0)*7)%3),x10=v=>clamp(Math.round(69+(v-1)*10/3),69,99);const cval=c=>c.ovr*5*(c.star?3:1),tier=c=>{const r=r100(c);return c.star||r>=97?'elite':r>=91?'plat':r>=85?'gold':r>=78?'silver':'bronze'},TIERN={bronze:'Bronze',silver:'Silver',gold:'Gold',plat:'Platinum',elite:'Elite'};
 function mkCard(pos,ovr,name,star){return{id:S.nid++,pos,ovr,name:name||genName(pos),star:!!star}}
 function randPos(){let r=Math.random()*CPW.reduce((a,b)=>a+b[1],0);for(const[p,w]of CPW){if((r-=w)<=0)return p}return'WR'}
 function starCard(){const t=pick(TEAMS),i=ri(0,4);return mkCard(['QB','RB','WR','WR','TE'][i],ri(8,10),t.st[i],1)}
@@ -292,16 +292,16 @@ function cardHTML(c,extra=''){const t=cardTeam(c),tr=tier(c),nm=String(c.name).s
 function packs(res){ov(`<div class="panel pb wide">${tabs('packs')}<div class="vs"><h2>Packs</h2><span class="coins big"><i></i>${S.coins} coins</span></div>
  ${res?`<p class="muted">You pulled</p><div class="cards reveal">${res.map(c=>cardHTML(c)).join('')}</div>`:''}
  <div class="pbg">${PACKS.map(p=>`<button class="pk" data-act="open" data-k="${p.k}" ${S.coins<p.cost?'disabled':''} style="--pc:${p.col}"><b>${p.n}</b><span>${p.cards} players · ratings ${x10(p.lo)} to ${x10(p.hi)}${p.star>.05?' · better star odds':''}</span><span>${p.cost} coins</span></button>`).join('')}</div>
- <p class="muted">Star cards are the league's big names, rated 92 to 99. Earn coins by how well you play: yards, catches, touchdowns, sacks and interceptions all pay, and turnovers cost you. Simulated games pay 50.</p><div class="row"><button data-act="lineup">Set lineup</button><button class="go" data-act="hub">Done</button></div></div>`)}
+ <p class="muted">Star cards are the league's big names, rated 92 to 99. Defense players (DL, LB, CB, S) raise your Def rating, which decides how many points opponents score. Earn coins by how well you play: yards, catches, touchdowns, sacks and interceptions all pay, and turnovers cost you. Simulated games pay 50.</p><div class="row"><button data-act="lineup">Set lineup</button><button class="go" data-act="hub">Done</button></div></div>`)}
 function openPack(k){const p=PACKS.find(x=>x.k===k);if(!p||S.coins<p.cost)return;S.coins-=p.cost;const res=[];for(let i=0;i<p.cards;i++)res.push(Math.random()<p.star?starCard():mkCard(randPos(),ri(p.lo,p.hi)));S.cards.push(...res);autoLineup();save();sfx(res.some(c=>c.star)?'td':'good');packs(res)}
 const SLN={QB:'QB',RB:'RB',WR1:'WR',WR2:'WR',SLOT:'Slot WR',TE:'TE',OL:'O-Line',DL:'D-Line',LB:'LB',CB:'CB',S:'Safety',K:'Kicker'};
 function startCards(click){const one=s=>{const c=card(S.lineup[s]),inner=`<div class="slab">${SLN[s]}</div>${c?cardHTML(c):'<div class="cd emp">Empty</div>'}`;return click?`<button class="cdb" data-act="slot" data-k="${s}">${inner}</button>`:`<div>${inner}</div>`};
- return`<h2 style="margin-top:6px">Offense</h2><div class="cards six">${['QB','RB','WR1','WR2','SLOT','TE','OL'].map(one).join('')}</div><h2 style="margin-top:6px">Defense & kicker</h2><div class="cards six">${['DL','LB','CB','S','K'].map(one).join('')}</div>`}
+ return`<h2 style="margin-top:6px">Offense</h2><div class="cards six">${['QB','RB','WR1','WR2','SLOT','TE','OL'].map(one).join('')}</div><h2 style="margin-top:6px">Defense & kicker</h2><p class="muted">Your defense plays itself, so these players set your Def rating, which decides how many points the other team scores.</p><div class="cards six">${['DL','LB','CB','S','K'].map(one).join('')}</div>`}
 function tabs(cur){if(!S||!S.dyn)return'';return`<div class="tabs">${[['hub','Home'],['lineup','Squad'],['packs','Packs'],['mycards','My cards'],['league','Season']].map(([a,n])=>`<button class="${a===cur?'on':''}" data-act="${a}">${n}</button>`).join('')}</div>`}
 function myCards(){const inL=new Set(Object.values(S.lineup)),all=[...S.cards].sort((a,b)=>r100(b)-r100(a)),cnt={};for(const c of all){const t=tier(c);cnt[t]=(cnt[t]||0)+1}
  ov(`<div class="panel pb wide">${tabs('mycards')}<div class="vs"><h2>My cards (${all.length})</h2><span class="coins big"><i></i>${S.coins} coins</span></div><p class="muted">${['elite','plat','gold','silver','bronze'].filter(t=>cnt[t]).map(t=>`${TIERN[t]} ${cnt[t]}`).join(' · ')}</p><div class="cards">${all.map(c=>cardHTML(c,inL.has(c.id)?'<em>starter</em>':`<button data-act="sell" data-i="${c.id}" data-from="mycards">Sell ${cval(c)}</button>`)).join('')}</div></div>`)}
 function preGame(){if(!S.dyn)return startGame();syncDyn();const me=T(S.my),o=T(nextOpp());
- ov(`<div class="panel pb wide"><div class="vs"><h2>Your starting lineup</h2><span class="muted">${chip(me)}${me.abbr} Off ${x10(me.off)} · Def ${x10(me.def)} &nbsp;vs&nbsp; ${chip(o)}${o.abbr} Off ${x10(o.off)} · Def ${x10(o.def)}</span></div>${startCards(false)}<div class="row"><button data-act="lineup">Change lineup</button><button class="go big" data-act="kgo">Kick off</button></div></div>`)}
+ ov(`<div class="panel pb wide"><div class="vs"><h2>Your starting lineup</h2><button class="go" data-act="kgo" style="min-width:200px">Kick off</button></div><div class="vs" style="margin-top:-4px"><span></span><span class="muted">${chip(me)}${me.abbr} Off ${x10(me.off)} · Def ${x10(me.def)} &nbsp;vs&nbsp; ${chip(o)}${o.abbr} Off ${x10(o.off)} · Def ${x10(o.def)}</span></div>${startCards(false)}<div class="row"><button data-act="lineup">Change lineup</button><button class="go big" data-act="kgo">Kick off</button></div></div>`)}
 function lineup(pickSlot){
  const inL=new Set(Object.values(S.lineup));
  const rows=startCards(true);
@@ -476,7 +476,7 @@ function build(){
    const pts=[[x,y],...p.wp];if(pts.length>1){const A=pts[pts.length-2],B=pts[pts.length-1],m=Math.hypot(B[0]-A[0],B[1]-A[1])||1;p.dir=[(B[0]-A[0])/m,(B[1]-A[1])/m]}}
   off.push(p)}
  const db=(7.4+od*.44)*.9,lb=(6.7+od*.36)*.9,ac=13+od*1.2,dls=[];
- for(let i=0;i<4;i++){const d=P({kind:'dl',x:MID+[-5,-1.7,1.7,5][i],y:L+.9,spd:5.2+od*.3,acc:9,blk:pl.run?(1.3+R.OL*.2)*rnd(.85,1.3):(1.4+R.OL*.25)*rnd(.75,1.25)-od*.08});def.push(d);dls.push(d)}
+ for(let i=0;i<4;i++){const d=P({kind:'dl',x:MID+[-5,-1.7,1.7,5][i],y:L+.9,spd:5.2+od*.3,acc:9,blk:pl.run?(2.3+R.OL*.25)*rnd(.9,1.3):(2+R.OL*.25)*rnd(.8,1.25)-od*.08});def.push(d);dls.push(d)}
  off.filter(p=>p.role==='OL').forEach((p,i)=>{if(i<4)p.eng=dls[i]});
  const by=r=>off.find(p=>p.role===r),man=(r,x,y,spd)=>def.push(P({kind:'man',m:by(r),x,y,spd,acc:ac}));
  man('WR1',4,L+6.5,db);man('SLOT',13,L+5,db);man('WR2',49.3,L+6.5,db);man('TE',MID+6,L+4.5,lb);
@@ -544,9 +544,10 @@ function defAI(d,dt){
  const e=E,t=e.t,L=G.los;
  if(d.stun>t){d.vx*=.93;d.vy*=.93;return}
  if(userDef(d,dt))return;
- if(e.phase==='run'&&!(e.run&&t<.85&&d.kind!=='dl'&&d.m!==e.carrier)){if(d.kind==='dl'&&d.blk>t&&!(d.shed>t)&&dist(d,e.carrier)<3.5&&Math.random()<dt*1.6)d.shed=t+2.5;if(d.blk>t&&!(d.shed>t)){d.vx*=.8;d.vy*=.8;return}const cc=e.carrier,q=dist(d,cc),ld=d.y<cc.y-1?Math.min(.25,q/d.spd):Math.min(.7,q/d.spd),hs=d.hustle?1.1:1;return steer(d,cc.x+cc.vx*ld,cc.y+cc.vy*ld,d.spd*hs,d.acc*(d.hustle?1.3:1),dt)}
+ if(e.phase==='run'&&!(e.run&&t<1.25&&d.kind!=='dl'&&d.m!==e.carrier)){if(d.kind==='dl'&&d.blk>t&&!(d.shed>t)&&t>1.5&&dist(d,e.carrier)<2.2&&Math.random()<dt*.7)d.shed=t+2.5;if(d.blk>t&&!(d.shed>t)){d.vx*=.8;d.vy*=.8;return}const cc=e.carrier,q=dist(d,cc),ld=d.y<cc.y-1?Math.min(.25,q/d.spd):Math.min(.7,q/d.spd),hs=d.hustle?1.1:1;return steer(d,cc.x+cc.vx*ld,cc.y+cc.vy*ld,d.spd*hs,d.acc*(d.hustle?1.3:1),dt)}
  if(e.phase==='air'&&e.react&&e.react.includes(d)&&e.ball){const b=e.ball;const rt=t-e.throwT-(.6-defR()*.03);if(rt>0)return steer(d,b.tx,b.ty,d.spd*RTS*Math.min(1,.55+rt*.6),d.acc*.4,dt)}
  if(d.kind==='dl'){if(d.blk>t)return steer(d,d.x+(e.qb.x-d.x)*.05,L+.5,1.5,8,dt);if(e.phase==='live')return steer(d,e.qb.x,e.qb.y,d.spd,d.acc,dt);d.vx*=.9;d.vy*=.9;return}
+ if(e.run&&t<1.25&&d.kind==='man')return steer(d,d.x,Math.max(d.y,L+6.5),3,d.acc,dt);
  if(d.kind==='man'){const m=d.m,cu=clamp(4-t*1.5,G.side==='def'&&G.call==='zone'?2.6:G.side==='def'&&G.call==='blitz'?.6:.9,4);return steer(d,m.x+m.vx*.12,m.y+cu,d.spd*RTS,d.acc,dt)}
  let deep=null;for(const p of e.off)if(p.elig&&(d.side<0?p.x<MID:p.x>=MID)&&(!deep||p.y>deep.y))deep=p;
  steer(d,deep?(d.hx+deep.x)/2:d.hx,Math.max(L+(G.side==='def'&&G.call==='zone'?15:11),deep?deep.y+4:0),d.spd*RTS,d.acc,dt)}
@@ -565,7 +566,7 @@ function update(dt){
  e.t+=dt;const L=G.los,qb=e.qb,t=e.t;
  if(e.phase==='live'){
   if(e.run===3){const rb=e.off.find(p=>p.pos==='RB');steer(rb,MID+2.5,L+.4,rb.spd,40,dt);steer(qb,qb.x,qb.y,0,30,dt);if(t>=.3){e.carrier=qb;e.phase='run';aim=null;toast('QB keeper!')}}
-  else if(e.run){const rb=e.off.find(p=>p.pos==='RB'),hx=MID+(e.run===1?3.5:.6);steer(rb,hx,L-4.2,rb.spd,40,dt);steer(qb,hx-.9,L-4.6,4,30,dt);if(t>=.45){e.carrier=rb;e.phase='run';if(e.run===1){rb.vx=6;rb.vy=1}}}
+  else if(e.run){const rb=e.off.find(p=>p.pos==='RB'),hx=MID+(e.run===1?3.5:.6);steer(rb,hx,L-4.2,rb.spd,40,dt);steer(qb,hx-.9,L-4.6,4,30,dt);if(t>=.45){e.carrier=rb;e.phase='run';rb.spd*=1.1;if(e.run===1){rb.vx=6;rb.vy=1}}}
   else if(G.side==='def')aiQB(dt);
   else{const k=kdir();if(k)steer(qb,qb.x+k[0]*5,qb.y+k[1]*5,qb.spd,30,dt);else steer(qb,qb.x,qb.y,0,30,dt);if(qb.y>L+.2){e.carrier=qb;e.phase='run';aim=null;toast('QB keeper!')}}
  }else if(e.phase==='air')steer(qb,qb.x,qb.y,0,30,dt);
@@ -611,7 +612,7 @@ function recOff(kind,y,L){const st=G.st,c=E.carrier,nm=c&&S.roster[c.pos]?S.rost
  if(!c||!['tackle','oob','td'].includes(kind))return;const g=kind==='td'?100-L:Math.round(y)-L;
  const tb=E.caught?st.rec:st.rus,r=tb[nm]=tb[nm]||{n:0,y:0,td:0};r.n++;r.y+=g;if(kind==='td')r.td++;
  if(E.caught){st.pc++;st.py+=g;if(kind==='td')st.ptd++}else{st.ra++;st.ry+=g;if(kind==='td')st.rtd++}}
-function perfCoins(){const s=G.st||{},n=k=>s[k]||0,L=[['Base',40],['Passing yards',Math.round(n('py')/4)],['Completions',n('pc')*3],['Rushing yards',Math.round(n('ry')/3)],['Return yards',Math.round(n('rety')/5)],['Touchdowns',G.tds*30],['Defensive sacks',n('dsk')*20],['Defensive interceptions',n('dint')*30],['Interceptions thrown',-n('int')*15],['Sacks taken',-n('sk')*5]].filter(x=>x[1]);const t=Math.max(25,L.reduce((a,b)=>a+b[1],0));G.coinRows=L;return t}
+function perfCoins(){const s=G.st||{},n=k=>s[k]||0,L=[['Base',40],['Passing yards',Math.round(n('py')/4)],['Completions',n('pc')*3],['Rushing yards',Math.round(n('ry')/3)],['Return yards',Math.round(n('rety')/5)],['Touchdowns',G.tds*30],['Win bonus',G.sc[0]>G.sc[1]?100:0],['Interceptions thrown',-n('int')*15],['Sacks taken',-n('sk')*5]].filter(x=>x[1]);const t=Math.max(25,L.reduce((a,b)=>a+b[1],0));G.coinRows=L;return t}
 function coinBox(){if(!S.dyn||!G.coinRows)return'';return`<div class="card" style="text-align:left"><p class="muted">Coins earned for how you played</p><table>${G.coinRows.map(([k,v])=>`<tr><td>${k}</td><td>${v>0?'+':''}${v}</td></tr>`).join('')}<tr><th>Total</th><th>${G.cpGain}</th></tr></table></div>`}
 function box(){const s=G.st;if(!s)return'';const top=o=>Object.entries(o).sort((a,b)=>b[1].y-a[1].y).slice(0,3),rows=(o)=>top(o).map(([n,r])=>`<tr><td>${n}</td><td>${r.n}</td><td>${r.y}</td><td>${r.td}</td></tr>`).join('')||'<tr><td>None</td><td></td><td></td><td></td></tr>';
  return`<div class="card" style="text-align:left"><p class="muted">Box score · ${G.me.abbr}</p><table>
@@ -787,7 +788,7 @@ function hud(){
   if(G.side==='def'){if(E.phase==='pre'){k=`<button data-act="dbook">Defense call</button><div class="pn"><small>Defense</small>${DEFCALLS.find(x=>x[0]===G.call)[1]}</div><div class="pn">Tap the field to snap</div>`;hint='Tap the field or press Space to snap. You control the defender with the yellow ring.'}else if(E.phase!=='dead'){k='<button class="go" data-act="swd">Switch player</button>';hint='Your defender has the yellow arrow. Hold where you want him to go, or use the arrows. Let go and he plays on his own. Space switches to the defender nearest the ball.'}else k='<div class="pn">Whistle</div>'}
   else if(E.phase==='pre'){k=`<button data-act="book">Playbook</button><div class="pn"><small>${G.conv?'Two-point try':PLAYS[G.play].run?'Run play':'Pass play'}</small>${PLAYS[G.play].n}</div><div class="pn">Tap the field to snap</div>${fgOK()&&G.down<4?'<button class="alt" data-act="fg">FG</button>':''}`;hint='Tap the field or press Space to snap. Open the playbook to change the call.'}
   else if(E.phase==='live'&&!E.run){k='<div class="pn">Drop back</div>';hint='Tap where to throw, or drag to aim and let go. Keys 1 to 5 throw to that receiver; arrows or the stick scramble, and Space or the RUN button tucks the ball and runs. C switches camera.'}
-  else if(E.phase==='run'){k=`<button class="go" data-act="juke">Juke · ${E.jukes} left</button>`;hint='Hold where you want to run, or use the arrows. Space jukes.'}
+  else if(E.phase==='run'){k=`<div class="pn">${E.jukes} juke${E.jukes===1?'':'s'} left<small>Tap JUKE or press Space</small></div>`;hint='Hold where you want to run, or use the arrows. Space jukes.'}
   else if(E.phase==='dead')k='<div class="pn">Whistle</div>';else k=ctrlLast.k||'';
  }
  {const sh=!!(E&&G&&!ovOn&&!paused&&((G.side!=='def'&&(E.phase==='run'||E.phase==='live'))||(G.side==='def'&&E.phase!=='pre'&&E.phase!=='dead'&&E.phase!=='wait'))),scr=$('.screen');if(scr.classList.contains('pad')!==sh){scr.classList.toggle('pad',sh);if(!sh){joy=null;$('#joy i').style.transform=''}}
