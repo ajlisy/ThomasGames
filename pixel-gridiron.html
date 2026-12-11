@@ -768,8 +768,8 @@ function hud(){
   else if(E.phase==='run'){k=`<button class="go" data-act="juke">Juke · ${E.jukes} left</button>`;hint='Hold where you want to run, or use the arrows. Space jukes.'}
   else if(E.phase==='dead')k='<div class="pn">Whistle</div>';else k=ctrlLast.k||'';
  }
- {const sh=!!(E&&G&&!ovOn&&!paused&&((G.side!=='def'&&(E.phase==='run'||(E.phase==='live'&&!E.run)))||(G.side==='def'&&E.phase!=='pre'&&E.phase!=='dead'&&E.phase!=='wait'))),scr=$('.screen');if(scr.classList.contains('pad')!==sh){scr.classList.toggle('pad',sh);if(!sh){joy=null;$('#joy i').style.transform=''}}
-  const jl=G&&G.side==='def'?'SWITCH':E&&E.phase==='live'?'RUN<small>tuck it</small>':`JUKE<small>${E?E.jukes:0} left</small>`;if(sh&&jbtn.innerHTML!==jl)jbtn.innerHTML=jl}
+ {const sh=!!(E&&G&&!ovOn&&!paused&&((G.side!=='def'&&(E.phase==='run'||E.phase==='live'))||(G.side==='def'&&E.phase!=='pre'&&E.phase!=='dead'&&E.phase!=='wait'))),scr=$('.screen');if(scr.classList.contains('pad')!==sh){scr.classList.toggle('pad',sh);if(!sh){joy=null;$('#joy i').style.transform=''}}
+  const jl=G&&G.side==='def'?'SWITCH':E&&E.phase==='live'&&!E.run?'RUN<small>tuck it</small>':`JUKE<small>${E?E.jukes:0} left</small>`;if(sh&&jbtn.innerHTML!==jl)jbtn.innerHTML=jl}
  if(k!==ctrlLast.k){$('#ctrl').innerHTML=k;ctrlLast={k}}
  if(hint&&$('#hint').textContent!==hint)$('#hint').textContent=hint;
  if((!G||ovOn)&&$('#hint').textContent)$('#hint').textContent='';
@@ -780,7 +780,7 @@ function loop(now){let rem=Math.min(.15,Math.max(0,(now-last)/1000));last=now;if
 /* ---------- input ---------- */
 function cpos(ev){const r=cv.getBoundingClientRect();return{px:(ev.clientX-r.left)/r.width*W,py:(ev.clientY-r.top)/r.height*H}}
 cv.addEventListener('pointerdown',ev=>{sfxUnlock();if(!E||paused||ovOn)return;ev.preventDefault();if(E.phase==='pre'){snap();return}try{cv.setPointerCapture(ev.pointerId)}catch(e){}
- if(G.side==='def'){if(E.phase!=='pre')ptr=cpos(ev)}else if(E.phase==='live'&&!E.run){const p0=cpos(ev);aim={cur:p0,p0,t0:performance.now(),drag:0}}else if(E.phase==='run')ptr=cpos(ev)});
+ if(G.side==='def'){if(E.phase!=='pre')ptr=cpos(ev)}else if(E.phase==='live'&&!E.run){const p0=cpos(ev);aim={cur:p0,p0,t0:performance.now(),drag:0}}else if(E.phase==='run'||(E.phase==='live'&&E.run))ptr=cpos(ev)});
 cv.addEventListener('pointermove',ev=>{if(aim){aim.cur=cpos(ev);if(Math.hypot(aim.cur.px-aim.p0.px,aim.cur.py-aim.p0.py)>10)aim.drag=1}else if(ptr)ptr=cpos(ev)});
 const up=ev=>{if(aim&&E&&E.phase==='live'){aim.cur=cpos(ev);const w=aim.drag?toW(aimCur()):toW(aim.p0);aim=null;throwTo(w.x,w.y)}aim=null;ptr=null};
 /* touch passing: tap a receiver to hit him in stride; or drag, and the aim snaps onto the nearest open receiver */
@@ -800,7 +800,7 @@ function joyMove(ev){const r=joyEl.getBoundingClientRect(),R2=r.width/2;let dx=(
 joyEl.addEventListener('pointerdown',ev=>{ev.preventDefault();sfxUnlock();try{joyEl.setPointerCapture(ev.pointerId)}catch(e){}joyMove(ev)});
 joyEl.addEventListener('pointermove',ev=>{if(joy)joyMove(ev)});
 for(const t of['pointerup','pointercancel','lostpointercapture'])joyEl.addEventListener(t,()=>{joy=null;joyEl.firstChild.style.transform=''});
-jbtn.addEventListener('pointerdown',ev=>{ev.preventDefault();if(!E||!G)return;if(G.side==='def')switchDef();else if(E.phase==='live')tuck();else juke()});cv.addEventListener('pointercancel',()=>{aim=ptr=null});
+jbtn.addEventListener('pointerdown',ev=>{ev.preventDefault();if(!E||!G)return;if(G.side==='def')switchDef();else if(E.phase==='live'&&!E.run)tuck();else juke()});cv.addEventListener('pointercancel',()=>{aim=ptr=null});
 function sfxUnlock(){try{if(!mute){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}}catch(e){}}
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
 addEventListener('keydown',ev=>{
