@@ -38,10 +38,11 @@ h2{font:400 14px/1.4 var(--pf);color:var(--yel);margin:0 0 2px;text-wrap:balance
 p{margin:0}
 .logo{font:400 clamp(24px,8vw,34px)/1.2 var(--pf);color:var(--yel);text-shadow:3px 3px 0 #c8362b;text-align:center;margin:6px 0 4px}
 .how{margin:4px 0 0;padding-left:20px;color:#d9f2dc}
-button{font:400 12px/1.3 var(--pf);color:#1a1a1a;background:var(--ink);border:0;border-radius:8px;min-height:44px;padding:9px 12px;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
-button.go{background:var(--yel)}button.purp{background:#8b4dff;color:#fff;font-size:16px;min-height:72px;box-shadow:inset 0 -5px 0 #5a2bb8}button.alt{background:#7fd1ff}
+button{font:400 12px/1.3 var(--pf);color:#fff;background:#1f2638;border:3px solid #07090f;border-radius:3px;min-height:44px;padding:9px 12px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.08)}
+button:hover{background:#2a3350}.tabs{display:flex;flex-wrap:wrap;gap:6px;background:#07090f;padding:5px;border-radius:4px;margin-bottom:4px}.tabs button{flex:1 1 auto;min-height:40px;font-size:11px;padding:6px 10px}.tabs button.on{background:var(--yel);color:#111}
+button.go{background:var(--yel)}button.purp{background:#8b4dff;color:#fff;font-size:16px;min-height:72px;box-shadow:inset 0 -5px 0 #5a2bb8}button.alt{background:#2d5d8a}button.go{color:#111}
 button.big{font-size:12px;min-height:50px}
-button.link{background:none;color:#ffd9cf;box-shadow:none;text-decoration:underline}
+button.link{background:none;color:#ffd9cf;box-shadow:none;text-decoration:underline;border:0;text-transform:none}
 button:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default;transform:none}
@@ -77,8 +78,8 @@ table{width:100%;border-collapse:collapse;font:19px/1.2 var(--vt)}th{color:#9fd6
 .cd.t-silver{--bg1:#eef1f4;--bg2:#aeb6c0;--ck:#2a2f37;--rim:#8a929c}.cd.t-gold{--bg1:#ffe27a;--bg2:#d19a12;--ck:#3d2a00;--rim:#a87a0a}.cd.t-plat{--bg1:#f2fbff;--bg2:#8fc3e6;--ck:#17324d;--rim:#5f97c0;box-shadow:inset 0 0 0 2px var(--rim),0 0 10px rgba(143,195,230,.7),0 3px 0 rgba(0,0,0,.45)}
 .cd.t-elite{--bg1:#5b1a9e;--bg2:#150533;--ck:#ffd23f;--rim:#ff6bd6;box-shadow:inset 0 0 0 2px var(--rim),0 0 14px rgba(255,107,214,.65),0 3px 0 rgba(0,0,0,.45)}.cd.t-elite .tl{opacity:1}
 .reveal .cd{max-width:200px}.cards.six{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.slab{font:400 10px var(--pf);color:var(--yel);text-align:center;margin-bottom:4px}.cd.emp{min-height:200px;align-items:center;justify-content:center;color:#ccc;background:rgba(255,255,255,.06);border-style:dashed;font:400 10px var(--pf)}.cdb{display:block;width:100%}
-.cdb{padding:0;background:none;box-shadow:none;text-align:left}
-.pk{display:grid;gap:6px;text-align:left;background:#1d2a20;color:#fff8e7;border:3px solid var(--pc);min-height:110px}.pk b{font:400 13px var(--pf);color:var(--pc)}.pk span{font:18px/1.1 var(--vt)}
+.cdb{padding:0;background:none;box-shadow:none;text-align:left;border:0;text-transform:none;letter-spacing:0}.cdb:hover{background:none}
+.pk{display:grid;gap:6px;text-align:left;background:#1d2a20;color:#fff8e7;border:3px solid var(--pc);text-transform:none;min-height:110px}.pk b{font:400 13px var(--pf);color:var(--pc)}.pk span{font:18px/1.1 var(--vt)}
 .reveal .cd{animation:flip .5s both}.reveal .cd:nth-child(2){animation-delay:.25s}.reveal .cd:nth-child(3){animation-delay:.5s}.reveal .cd:nth-child(4){animation-delay:.75s}.reveal .cd:nth-child(5){animation-delay:1s}
 @keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.reveal .cd{animation:none}}
@@ -286,7 +287,7 @@ function jersey(c,t){const num=c.star?(chash(c)%98)+1:((c.id||0)*37)%89+1,j=t.c1
  return`<svg class="jz" viewBox="0 0 40 32" shape-rendering="crispEdges" aria-hidden="true"><path d="M13 2h14l3 2h5l4 8-6 3v15H7V15l-6-3 4-8h5z" fill="#111"/><path d="M14 3.5h12l3 2h5.2l3 6.2-5.2 2.6V29H9V14.3L3.8 11.7 7 5.5h5z" fill="${j}"/><path d="M16 3.5h8l-1.5 3h-5z" fill="${n}"/><rect x="5" y="9" width="2" height="2" fill="${n}"/><rect x="33" y="9" width="2" height="2" fill="${n}"/><text x="20" y="24.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="10" fill="${n}" stroke="#111" stroke-width="1.6" paint-order="stroke">${num}</text></svg>`}
 function cardHTML(c,extra=''){const t=cardTeam(c),tr=tier(c),nm=String(c.name).split(' '),fn=nm.length>1?nm[0]:'',ln=nm.length>1?nm.slice(1).join(' '):nm[0];
  return`<div class="cd t-${tr}"><div class="ct"><div class="cr"><b>${r100(c)}</b><small>${c.pos}</small></div><span class="tb" style="background:${t.c1};color:${t.c2}">${t.abbr}</span></div>${jersey(c,t)}<div class="np"><small>${fn}</small><span>${ln}</span></div><div class="tl">${TIERN[tr]}${c.star?' ★':''}</div>${extra}</div>`}
-function packs(res){ov(`<div class="panel pb wide"><div class="vs"><h2>Packs</h2><span class="coins big"><i></i>${S.coins} coins</span></div>
+function packs(res){ov(`<div class="panel pb wide">${tabs('packs')}<div class="vs"><h2>Packs</h2><span class="coins big"><i></i>${S.coins} coins</span></div>
  ${res?`<p class="muted">You pulled</p><div class="cards reveal">${res.map(c=>cardHTML(c)).join('')}</div>`:''}
  <div class="pbg">${PACKS.map(p=>`<button class="pk" data-act="open" data-k="${p.k}" ${S.coins<p.cost?'disabled':''} style="--pc:${p.col}"><b>${p.n}</b><span>${p.cards} players · ratings ${p.lo*10-9} to ${p.hi*10}${p.star>.05?' · better star odds':''}</span><span>${p.cost} coins</span></button>`).join('')}</div>
  <p class="muted">Star cards are the league's big names, rated 71 to 100. Earn coins by how well you play: yards, catches, touchdowns, sacks and interceptions all pay, and turnovers cost you. Simulated games pay 50.</p><div class="row"><button data-act="lineup">Set lineup</button><button class="go" data-act="hub">Done</button></div></div>`)}
@@ -294,6 +295,9 @@ function openPack(k){const p=PACKS.find(x=>x.k===k);if(!p||S.coins<p.cost)return
 const SLN={QB:'QB',RB:'RB',WR1:'WR',WR2:'WR',SLOT:'Slot WR',TE:'TE',OL:'O-Line',DL:'D-Line',LB:'LB',CB:'CB',S:'Safety',K:'Kicker'};
 function startCards(click){const one=s=>{const c=card(S.lineup[s]),inner=`<div class="slab">${SLN[s]}</div>${c?cardHTML(c):'<div class="cd emp">Empty</div>'}`;return click?`<button class="cdb" data-act="slot" data-k="${s}">${inner}</button>`:`<div>${inner}</div>`};
  return`<h2 style="margin-top:6px">Offense</h2><div class="cards six">${['QB','RB','WR1','WR2','SLOT','TE','OL'].map(one).join('')}</div><h2 style="margin-top:6px">Defense & kicker</h2><div class="cards six">${['DL','LB','CB','S','K'].map(one).join('')}</div>`}
+function tabs(cur){if(!S||!S.dyn)return'';return`<div class="tabs">${[['hub','Home'],['lineup','Squad'],['packs','Packs'],['mycards','My cards'],['league','Season']].map(([a,n])=>`<button class="${a===cur?'on':''}" data-act="${a}">${n}</button>`).join('')}</div>`}
+function myCards(){const inL=new Set(Object.values(S.lineup)),all=[...S.cards].sort((a,b)=>r100(b)-r100(a)),cnt={};for(const c of all){const t=tier(c);cnt[t]=(cnt[t]||0)+1}
+ ov(`<div class="panel pb wide">${tabs('mycards')}<div class="vs"><h2>My cards (${all.length})</h2><span class="coins big"><i></i>${S.coins} coins</span></div><p class="muted">${['elite','plat','gold','silver','bronze'].filter(t=>cnt[t]).map(t=>`${TIERN[t]} ${cnt[t]}`).join(' · ')}</p><div class="cards">${all.map(c=>cardHTML(c,inL.has(c.id)?'<em>starter</em>':`<button data-act="sell" data-i="${c.id}" data-from="mycards">Sell ${cval(c)}</button>`)).join('')}</div></div>`)}
 function preGame(){if(!S.dyn)return startGame();syncDyn();const me=T(S.my),o=T(nextOpp());
  ov(`<div class="panel pb wide"><div class="vs"><h2>Your starting lineup</h2><span class="muted">${chip(me)}${me.abbr} Off ${x10(me.off)} · Def ${x10(me.def)} &nbsp;vs&nbsp; ${chip(o)}${o.abbr} Off ${x10(o.off)} · Def ${x10(o.def)}</span></div>${startCards(false)}<div class="row"><button class="purp" data-act="lineup">Change lineup</button><button class="go big" data-act="kgo">Kick off</button></div></div>`)}
 function lineup(pickSlot){
@@ -301,7 +305,7 @@ function lineup(pickSlot){
  const rows=startCards(true);
  let chooser='';if(pickSlot){const opts=S.cards.filter(c=>c.pos===slotPos(pickSlot)).sort((a,b)=>b.ovr-a.ovr);chooser=`<div class="card"><p>Pick a player for ${pickSlot}</p><div class="cards">${opts.map(c=>`<button class="cdb" data-act="use" data-k="${pickSlot}" data-i="${c.id}">${cardHTML(c,inL.has(c.id)?'<em>in lineup</em>':'')}</button>`).join('')||'<p class="muted">No players at this position yet. Open a pack.</p>'}</div></div>`}
  const bench=S.cards.filter(c=>!inL.has(c.id)).sort((a,b)=>b.ovr-a.ovr);
- ov(`<div class="panel pb wide"><div class="vs"><h2>Lineup · Off ${x10(T(S.my).off)} · Def ${x10(T(S.my).def)}</h2><span class="coins big"><i></i>${S.coins} coins</span></div><button class="alt" data-act="auto">Auto-fill best lineup</button>${chooser}<p class="muted">Tap a starter to swap him out.</p>${rows}
+ ov(`<div class="panel pb wide">${tabs('lineup')}<div class="vs"><h2>Lineup · Off ${x10(T(S.my).off)} · Def ${x10(T(S.my).def)}</h2><span class="coins big"><i></i>${S.coins} coins</span></div><button class="alt" data-act="auto">Auto-fill best lineup</button>${chooser}<p class="muted">Tap a starter to swap him out.</p>${rows}
  <h2 style="margin-top:8px">Bench (${bench.length})</h2><div class="cards">${bench.map(c=>cardHTML(c,`<button data-act="sell" data-i="${c.id}">Sell ${cval(c)}</button>`)).join('')||'<p class="muted">Everyone is starting.</p>'}</div>
  <div class="row"><button data-act="packs">Packs</button><button class="go" data-act="hub">Done</button></div></div>`)}
 
@@ -325,7 +329,7 @@ function hub(){
  else if(S.phase==='po')main=`<div class="card"><p>${S.br.seeds[me.conf].includes(S.my)?'Your playoff run is over.':'You missed the playoffs this year.'}</p></div><button class="go big" data-act="simpo">Simulate the rest of the playoffs</button>`;
  else{const ch=T(S.br.champ);main=`<div class="card center"><p class="muted">Pixel Bowl champion</p><p class="big2">${chip(ch)}${ch.abbr}</p><p>${S.br.champ===S.my?'You won the Pixel Bowl!':ch.name+' win it all.'}</p><p class="muted">${S.br.fr}</p></div><button class="go big" data-act="nseason">Start season ${S.season+1}</button>`}
  const dv=standings().filter(t=>t.conf===me.conf&&t.div===me.div);
- ov(`<div class="panel wide"><div class="vs"><div><h2>${me.name}</h2><p class="muted">Season ${S.season} · ${rec(me)} · ${dname(me)}${S.champs.length?` · ${S.champs.length} title${S.champs.length>1?'s':''}`:''}</p></div><span style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">${recBadge(me,1)}${S.dyn?`<span class="coins big"><i></i>${S.coins} coins</span>`:''}</span></div><div class="hcols"><div>${main}
+ ov(`<div class="panel wide">${tabs('hub')}<div class="vs"><div><h2>${me.name}</h2><p class="muted">Season ${S.season} · ${rec(me)} · ${dname(me)}${S.champs.length?` · ${S.champs.length} title${S.champs.length>1?'s':''}`:''}</p></div><span style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">${recBadge(me,1)}${S.dyn?`<span class="coins big"><i></i>${S.coins} coins</span>`:''}</span></div><div class="hcols"><div>${main}
  ${S.dyn?`<div class="row"><button class="purp" data-act="packs">Open packs</button><button class="purp" data-act="lineup">Lineup</button></div><button data-act="league">League</button>`:`<div class="row"><button data-act="roster">Roster · ${S.cp} CP</button><button data-act="league">League</button></div>`}${S.last?`<p class="muted center">${S.last}</p>`:''}
  </div><div><table><tr><th>${dname(me)}</th><th>W-L</th><th>Diff</th></tr>${dv.map(t=>`<tr class="${t.id===S.my?'me':''}"><td>${chip(t)}${t.abbr}</td><td>${rec(t)}</td><td>${t.pf-t.pa}</td></tr>`).join('')}</table></div></div>
  <button class="link" data-act="reset">Start a new career</button></div>`)}
@@ -338,7 +342,7 @@ function league(){
  for(const c of[me.conf,1-me.conf]){h+=`<h2 style="margin-top:6px">${CONF[c]} Conference</h2>`;
   for(let d=0;d<4;d++){const ts=st.filter(t=>t.conf===c&&t.div===d);h+=`<table><tr><th>${DIVS[d]}</th><th>W-L</th><th>PF</th><th>PA</th></tr>${ts.map(t=>`<tr class="${t.id===S.my?'me':''}"><td>${chip(t)}${t.abbr} ${t.nick}</td><td>${rec(t)}</td><td>${t.pf}</td><td>${t.pa}</td></tr>`).join('')}</table>`}}
  let br='';if(S.br)br=`<div class="card"><p class="muted">Playoff seeds</p>${[0,1].map(c=>`<p>${CONF[c]}: ${S.br.seeds[c].map((id,i)=>`${i+1}. ${T(id).abbr}`).join(' ')}</p>`).join('')}${S.br.log.map(x=>`<p>${x}</p>`).join('')}</div>`;
- ov(`<div class="panel"><h2>Season ${S.season}</h2><p class="muted">Four division winners and three wild cards per conference make the playoffs. The top seed gets a bye.</p>${br}${h}${S.champs.length?`<p class="muted">Your titles: season ${S.champs.join(', ')}</p>`:''}<button class="go" data-act="hub">Back</button></div>`)}
+ ov(`<div class="panel${S.dyn?' wide':''}">${tabs('league')}<h2>Season ${S.season}</h2><p class="muted">Four division winners and three wild cards per conference make the playoffs. The top seed gets a bye.</p>${br}${h}${S.champs.length?`<p class="muted">Your titles: season ${S.champs.join(', ')}</p>`:''}<button class="go" data-act="hub">Back</button></div>`)}
 
 /* ---------- game flow ---------- */
 const dspot=Y=>Y<50?`Opp ${Y}`:Y===50?'Midfield':`Own ${100-Y}`;
@@ -843,9 +847,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'dteam':{const t=TEAMS[+b.dataset.i];newDynasty(+b.dataset.i,t.city,t.nick,t.abbr,t.c1,t.c2);return lineup()}case'customd':return customDyn();case'packs':return packs();case'open':return openPack(b.dataset.k);case'lineup':return lineup();case'slot':return lineup(b.dataset.k);
   case'use':{const id=+b.dataset.i,sl=b.dataset.k;for(const k in S.lineup)if(S.lineup[k]===id)S.lineup[k]=S.lineup[sl];S.lineup[sl]=id;syncDyn();save();return lineup()}
   case'auto':autoLineup();save();return lineup();
-  case'sell':{const c=card(+b.dataset.i);if(c&&!Object.values(S.lineup).includes(c.id)){S.coins+=cval(c);S.cards=S.cards.filter(x=>x!==c);save();sfx('kick')}return lineup()}
+  case'sell':{const c=card(+b.dataset.i);if(c&&!Object.values(S.lineup).includes(c.id)){S.coins+=cval(c);S.cards=S.cards.filter(x=>x!==c);save();sfx('kick')}return b.dataset.from==='mycards'?myCards():lineup()}
   case'team':S=null;newCareer(+b.dataset.i);return hub();
-  case'play':return preGame();case'kgo':return startGame();case'roster':return roster();case'league':return league();
+  case'play':return preGame();case'kgo':return startGame();case'roster':return roster();case'league':return league();case'mycards':return myCards();
   case'up':{const r=S.roster[b.dataset.k];if(S.cp>=r.ovr&&r.ovr<10){S.cp-=r.ovr;r.ovr++;syncMy();save();sfx('good')}return roster()}
   case'sign':{const f=S.fa[+b.dataset.i];if(f&&S.cp>=f.cost){S.cp-=f.cost;S.roster[f.pos]={name:f.name,ovr:f.ovr};S.fa.splice(+b.dataset.i,1);syncMy();save();sfx('good')}return roster()}
   case'reset':if(!resetArm){resetArm=true;b.textContent='Tap again to erase this career';return}resetArm=false;const dk=S.dyn;S=null;try{localStorage.removeItem(dk?KEYD:KEY)}catch(e){}return dk?createDyn():pickTeam();
