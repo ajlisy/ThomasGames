@@ -655,9 +655,9 @@ function renderSide(){
  let fy=25;if(E){if(E.ball)fy=E.ball.y;else if(E.carrier)fy=E.carrier.y;else fy=G.los+3}else if(G)fy=G.los+3;
  const tg=clamp((fy+10)*YD-W*.42,0,120*YD-W);cam+=(tg-cam)*.12;
  const sx=Y=>(Y+10)*YD-cam,sy=X=>OY+X*YD,FWp=FW*YD;
- c.fillStyle='#3a8a3e';c.fillRect(0,0,W,H);
- for(let i=0;i<W;i+=6){c.fillStyle=(i/6)&1?'#3f9243':'#3a8a3e';c.fillRect(i,0,6,OY-3);c.fillRect(i,OY+FWp+3,6,H)}
- for(let Y=-10;Y<110;Y+=5){const a=Math.round(sx(Y)),b=Math.round(sx(Y+5));if(b<0||a>W)continue;c.fillStyle=((Y/5)&1)?'#5bb85c':'#4ead51';c.fillRect(a,OY,b-a,Math.round(FWp))}
+ c.fillStyle='#2a6a2f';c.fillRect(0,0,W,H);
+ for(let i=0;i<W;i+=6){c.fillStyle=(i/6)&1?'#2f7334':'#2a6a2f';c.fillRect(i,0,6,OY-3);c.fillRect(i,OY+FWp+3,6,H)}
+ for(let Y=-10;Y<110;Y+=5){const a=Math.round(sx(Y)),b=Math.round(sx(Y+5));if(b<0||a>W)continue;c.fillStyle=((Y/5)&1)?'#3e9446':'#35873d';c.fillRect(a,OY,b-a,Math.round(FWp))}
  for(const[x,y,k]of SPK){const X=Math.round(sx(y));if(X<0||X>=W)continue;const Y=Math.round(sy(x));c.fillStyle=SPC[k];c.fillRect(X,Y-1,1,2);c.fillRect(X+1,Y-2,1,2);c.fillRect(X+2,Y,1,1)}
  const[me,opc,topA]=ezs();
  c.fillStyle=opc;c.fillRect(Math.round(sx(100)),OY,Math.round(10*YD),Math.round(FWp));c.fillStyle=me.c1;c.fillRect(Math.round(sx(-10)),OY,Math.round(10*YD),Math.round(FWp));
@@ -707,8 +707,8 @@ function renderQB(){
  const sky=c.createLinearGradient(0,0,0,top);sky.addColorStop(0,'#0e1a2e');sky.addColorStop(1,'#25375a');c.fillStyle=sky;c.fillRect(0,0,W,top);
  const cr=Math.max(4,Math.floor((top-6)/4));for(let r=Math.max(0,cr-12);r<cr;r++)for(let i=0;i<W;i+=3){c.fillStyle=['#c8362b','#e9e4d8','#3a6ea5','#f4d35e','#2b2b2b'][(i*7+r*13+(i>>4))%5];c.fillRect(i,top-6-(cr-r)*4+4,2,2)}
  c.fillStyle='#4a4a4a';c.fillRect(0,top-2,W,2);
- c.fillStyle='#3a8a3e';c.fillRect(0,top,W,H-top);const FAR=camY+camFar;
- for(let Y=-10;Y<110;Y+=5){const a=Math.max(Y,near),b=Math.min(Y+5,FAR);if(b<=a)continue;quad([pj(0,a),pj(FW,a),pj(FW,b),pj(0,b)],((Y/5)&1)?'#5bb85c':'#4ead51')}
+ c.fillStyle='#2a6a2f';c.fillRect(0,top,W,H-top);const FAR=camY+camFar;
+ for(let Y=-10;Y<110;Y+=5){const a=Math.max(Y,near),b=Math.min(Y+5,FAR);if(b<=a)continue;quad([pj(0,a),pj(FW,a),pj(FW,b),pj(0,b)],((Y/5)&1)?'#3e9446':'#35873d')}
  for(const[x,y,k,r]of SPK){if(y<=near||y>FAR)continue;const q=pj(x,y);if(!q||q[1]>H||q[0]<0||q[0]>=W||r>q[2]/4)continue;const hb=Math.max(1,Math.round(q[2]*.45)),X=Math.round(q[0]),Y=Math.round(q[1]);c.fillStyle=SPC[k];c.fillRect(X,Y-hb,1,hb);if(hb>1){c.fillRect(X-1,Y-hb+1,1,hb-1);c.fillRect(X+1,Y-Math.ceil(hb*.7),1,Math.ceil(hb*.7))}}
  const[me,opc,topA]=ezs();
  if(FAR>100)quad([pj(0,100),pj(FW,100),pj(FW,Math.min(110,FAR)),pj(0,Math.min(110,FAR))],opc);
