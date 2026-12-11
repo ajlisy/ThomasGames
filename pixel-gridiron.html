@@ -420,7 +420,7 @@ function userDef(d,dt){if(G.side!=='def'||d!==E.user)return false;let dx,dy;cons
 function aiQB(dt){const e=E,qb=e.qb,t=e.t;steer(qb,qb.x,qb.y,0,30,dt);if(!e.readT)e.readT=rnd(1.1,2.3);
  const press=e.def.some(d=>d.kind==='dl'&&d.blk<=t&&dist(d,qb)<2.6);if(t<e.readT&&!(press&&t>.7))return;
  let best=null,bs=-9;for(const p of e.off){if(!p.elig)continue;let sep=99;for(const d of e.def)sep=Math.min(sep,dist(d,p));const sc=Math.min(sep,6)+(p.y-G.los)*.04;if(sc>bs){bs=sc;best=p}}
- if(best&&(bs>2||t>3.3||press)){let tx=best.x,ty=best.y;for(let i=0;i<3;i++){const T2=Math.hypot(tx-qb.x,ty-qb.y)/(19+offR('QB')*1.2)+.3;tx=best.x+best.vx*T2;ty=best.y+best.vy*T2}throwTo(tx,ty,best)}}
+ if(best&&(bs>2||t>3.3||press)){let tx=best.x,ty=best.y;for(let i=0;i<3;i++){const T2=Math.hypot(tx-qb.x,ty-qb.y)/(19+offR('QB')*1.2)*1.12+.21;tx=best.x+best.vx*T2;ty=best.y+best.vy*T2}throwTo(tx,ty,best)}}
 function aiCarrier(dt){const e=E,cc=e.carrier;let dx=0,dy=1,nd=null,bd=99;
  for(const d of e.def){if(d.blk>e.t||d.stun>e.t||d.y<cc.y-1)continue;const q=dist(d,cc);if(q<bd){bd=q;nd=d}}
  if(nd&&bd<7)dx=(cc.x>=nd.x?1:-1)*clamp((7-bd)/5,0,1.2);if(cc.x<3)dx=Math.max(dx,.4);if(cc.x>FW-3)dx=Math.min(dx,-.4);
@@ -471,12 +471,12 @@ function maxThrow(){return 28+offR('QB')*3.6}
 function throwTo(tx,ty,force){
  const e=E;if(!e||e.phase!=='live'||e.run||e.carrier)return;const qb=e.qb;let dx=tx-qb.x,dy=ty-qb.y,d=Math.hypot(dx,dy);const mx=maxThrow();
  if(d<1.5)return;if(d>mx){tx=qb.x+dx/d*mx;ty=qb.y+dy/d*mx;d=mx}
- const TT=d/(19+offR('QB')*1.2)+.3;let tg=null,bd=99;for(const p of e.off)if(p.elig&&p!==qb){const q=Math.min(Math.hypot(p.x-tx,p.y-ty),Math.hypot(p.x+p.vx*TT-tx,p.y+p.vy*TT-ty));if(q<bd){bd=q;tg=p}}
+ const TT=d/(19+offR('QB')*1.2)*1.12+.21;let tg=null,bd=99;for(const p of e.off)if(p.elig&&p!==qb){const q=Math.min(Math.hypot(p.x-tx,p.y-ty),Math.hypot(p.x+p.vx*TT-tx,p.y+p.vy*TT-ty));if(q<bd){bd=q;tg=p}}
  const press=e.def.some(p=>p.kind==='dl'&&p.blk<=e.t&&dist(p,qb)<3)?1.7:1,err=d*(.022+(10-offR('QB'))*.005)*press,an=Math.random()*Math.PI*2,m=Math.abs(gauss())*err;
  tx+=Math.cos(an)*m;ty+=Math.sin(an)*m;const sp=19+offR('QB')*1.2;
- e.ball={x0:qb.x,y0:qb.y,x:qb.x,y:qb.y,tx,ty,d,T:d/(sp*1.25)+.15,t:0,h:0,H:.5+d*.06};e.tgt=force||tg;{const L2=e.def.filter(d=>d.kind!=='dl').map(d=>[d,Math.hypot(d.x-tx,d.y-ty)]).sort((a,b)=>a[1]-b[1]);const cov=e.tgt&&e.def.find(d=>d.m===e.tgt);e.react=[];if(cov)e.react.push(cov);for(const[d,q]of L2){if(e.react.length>=2||q>7)break;if(!e.react.includes(d))e.react.push(d)}}e.phase='air';e.throwT=e.t;if(G.side!=='def')e.thrown=1;aim=null;sfx('throw')}
+ e.ball={x0:qb.x,y0:qb.y,x:qb.x,y:qb.y,tx,ty,d,T:(d/(sp*1.25)+.15)*1.4,t:0,h:0,H:.5+d*.06};e.tgt=force||tg;{const L2=e.def.filter(d=>d.kind!=='dl').map(d=>[d,Math.hypot(d.x-tx,d.y-ty)]).sort((a,b)=>a[1]-b[1]);const cov=e.tgt&&e.def.find(d=>d.m===e.tgt);e.react=[];if(cov)e.react.push(cov);for(const[d,q]of L2){if(e.react.length>=2||q>7)break;if(!e.react.includes(d))e.react.push(d)}}e.phase='air';e.throwT=e.t;if(G.side!=='def')e.thrown=1;aim=null;sfx('throw')}
 function quick(k){const e=E;if(!e||e.phase!=='live'||e.run)return;const p=e.off.find(q=>q.key===k);if(!p)return;let tx=p.x,ty=p.y;
- for(let i=0;i<3;i++){const T2=Math.hypot(tx-e.qb.x,ty-e.qb.y)/(19+offR('QB')*1.2)+.3;tx=p.x+p.vx*T2;ty=p.y+p.vy*T2}throwTo(tx,ty,p)}
+ for(let i=0;i<3;i++){const T2=Math.hypot(tx-e.qb.x,ty-e.qb.y)/(19+offR('QB')*1.2)*1.12+.21;tx=p.x+p.vx*T2;ty=p.y+p.vy*T2}throwTo(tx,ty,p)}
 function tuck(){const e=E;if(!e||!G||G.side==='def'||e.phase!=='live'||e.run)return;e.carrier=e.qb;e.phase='run';aim=null;toast('QB keeper!')}
 function juke(){const e=E;if(!e||e.phase!=='run'||e.jukes<=0)return;const c=e.carrier;if(c.juke>e.t)return;e.jukes--;c.juke=e.t+.38;let nd=null,bd=99;for(const d of e.def){const q=dist(d,c);if(q<bd){bd=q;nd=d}if(q<4)d.hustle=1}c.jd=nd?(nd.x>c.x?-1:1):1;sfx('juke')}
 let shakeT=0;
@@ -504,7 +504,7 @@ function land(){
 const RTS=.6;
 function routeAI(p,dt){
  const e=E;
- if(e.phase==='air'&&p===e.tgt&&e.ball){const dx=e.ball.tx-p.x,dy=e.ball.ty-p.y,q=Math.hypot(dx,dy);if(p.ts==null)p.ts=Math.max(Math.hypot(p.vx,p.vy),p.spd*RTS*1.13)*1.15;const v=Math.min(p.ts,q*6);p.vx=q?dx/q*v:0;p.vy=q?dy/q*v:0;return}
+ if(e.phase==='air'&&p===e.tgt&&e.ball){const dx=e.ball.tx-p.x,dy=e.ball.ty-p.y,q=Math.hypot(dx,dy);if(p.ts==null)p.ts=Math.max(Math.hypot(p.vx,p.vy),p.spd*RTS*1.13)*1.15*1.2;const v=Math.min(p.ts,q*6);p.vx=q?dx/q*v:0;p.vy=q?dy/q*v:0;return}
  if(e.run)return steer(p,p.x,p.y+1,3,20,dt);
  if(p.rt==='block')return steer(p,e.qb.x-1.6,e.qb.y+.6,6,30,dt);
  if(p.ri<p.wp.length){const[tx,ty]=p.wp[p.ri];if(Math.hypot(tx-p.x,ty-p.y)<.6)p.ri++;return steer(p,tx,ty,p.spd*RTS*1.13,40,dt)}
@@ -786,7 +786,7 @@ const up=ev=>{if(aim&&E&&E.phase==='live'){aim.cur=cpos(ev);const w=aim.drag?toW
 /* touch passing: tap a receiver to hit him in stride; or drag, and the aim snaps onto the nearest open receiver */
 function toS(x,y){return view==='qb'?pj(x,y,.8):[(y+10)*YD-cam,OY+x*YD-3]}
 function recs(){return E?E.off.filter(p=>p.elig&&p!==E.qb):[]}
-function leadPt(p){let tx=p.x,ty=p.y;for(let i=0;i<3;i++){const T2=Math.hypot(tx-E.qb.x,ty-E.qb.y)/(19+offR('QB')*1.2)+.3;tx=p.x+p.vx*T2;ty=p.y+p.vy*T2}return{x:tx,y:ty}}
+function leadPt(p){let tx=p.x,ty=p.y;for(let i=0;i<3;i++){const T2=Math.hypot(tx-E.qb.x,ty-E.qb.y)/(19+offR('QB')*1.2)*1.12+.21;tx=p.x+p.vx*T2;ty=p.y+p.vy*T2}return{x:tx,y:ty}}
 function pickRec(pt,rad){let b=null,bd=rad;for(const p of recs()){for(const w of[p,leadPt(p)]){const q=toS(w.x,w.y);if(!q)continue;const d=Math.hypot(q[0]-pt.px,q[1]-pt.py);if(d<bd){bd=d;b=p}}}return b}
 function aimCur(){return{px:aim.cur.px,py:aim.cur.py-14}}
 function aimTg(){return null}
