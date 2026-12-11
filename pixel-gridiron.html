@@ -281,7 +281,7 @@ function portrait(c){let h=0;for(const ch of c.name+c.pos)h=(h*31+ch.charCodeAt(
  if(beard){px(8,13,8,4,hr);px(10,14,4,1,sk)}px(10,14,4,1,beard?'#7a2f2f':'#9c4a3a');
  r.push(`<text x="12" y="23.3" font-size="4.6" text-anchor="middle" fill="${me.c2}" font-family="monospace" font-weight="bold">${num}</text>`);
  return`<svg class="pt" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">${r.join('')}</svg>`}
-function cardTeam(c){if(c.star){const t=TEAMS.find(t=>t.st.includes(c.name));if(t)return t}return T(S.my)}
+function cardTeam(c){if(c.star){const t=TEAMS.find(t=>t.st.includes(c.name));if(t)return t}return TEAMS[(chash(c)>>>3)%TEAMS.length]}
 function jersey(c,t){const num=c.star?(chash(c)%98)+1:((c.id||0)*37)%89+1,j=t.c1,n=t.c2;
  return`<svg class="jz" viewBox="0 0 40 32" shape-rendering="crispEdges" aria-hidden="true"><path d="M13 2h14l3 2h5l4 8-6 3v15H7V15l-6-3 4-8h5z" fill="#111"/><path d="M14 3.5h12l3 2h5.2l3 6.2-5.2 2.6V29H9V14.3L3.8 11.7 7 5.5h5z" fill="${j}"/><path d="M16 3.5h8l-1.5 3h-5z" fill="${n}"/><rect x="5" y="9" width="2" height="2" fill="${n}"/><rect x="33" y="9" width="2" height="2" fill="${n}"/><text x="20" y="24.5" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="10" fill="${n}" stroke="#111" stroke-width="1.6" paint-order="stroke">${num}</text></svg>`}
 function cardHTML(c,extra=''){const t=cardTeam(c),tr=tier(c),nm=String(c.name).split(' '),fn=nm.length>1?nm[0]:'',ln=nm.length>1?nm.slice(1).join(' '):nm[0];
