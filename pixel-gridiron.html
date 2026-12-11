@@ -52,7 +52,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .hint{font:18px/1.15 var(--vt);color:#ffe9c7;text-align:center;margin:8px 4px 0;min-height:42px;text-wrap:balance}
 .card{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.chip{display:inline-block;width:13px;height:13px;border:3px solid;vertical-align:-1px;margin-right:6px}
+.chip{display:inline-block;width:30px;height:23px;vertical-align:-6px;margin-right:6px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
 .teams{display:grid;gap:6px}.teams button{display:flex;align-items:center;gap:8px;text-align:left}
 .rs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}
 .rs small{color:#9fd6a8;font-size:17px}.rs button{padding:6px 10px;min-height:44px;font-size:10px}
@@ -308,7 +308,7 @@ function lineup(pickSlot){
 /* ---------- screens ---------- */
 const ovEl=$('#ov');let ovOn=false;
 function ov(h,lite){ovEl.innerHTML=h;ovOn=!!h;ovEl.className='ov'+(h?' on':'')+(lite?' lite':'');if(h){ovEl.scrollTop=0;const f=ovEl.querySelector('.go');f&&f.focus({preventScroll:true})}}
-const chip=t=>`<span class="chip" style="background:${t.c1};border-color:${t.c2}"></span>`;
+const chip=t=>`<svg class="chip" viewBox="0 0 17 13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h6l3 1 2 2 1 3v4h-6v2H3L0 9V4l2-3z" fill="#111"/><path d="M4.3 1h5.6l2.6.9 1.7 1.7.8 2.6V9h-5.5v2H3.4L1 8.6V4.3l1.6-2.5z" fill="${t.c1}"/><path d="M3 2.6h6.5l2.6 1.2" fill="none" stroke="${t.c2}" stroke-width="1.3"/><path d="M2.5 3.2c2.5-1.3 6-1.8 9 .3" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><rect x="5.5" y="5.5" width="2" height="2" fill="#111" opacity=".55"/><path d="M12.5 6.5H17M12.5 8.6H17M16.3 6v4" fill="none" stroke="#c9c9c9" stroke-width="1.1"/></svg>`;
 const dname=t=>`${CONF[t.conf]} ${DIVS[t.div]}`;
 function title(){G=null;E=null;K=null;ov(`<div class="panel"><div class="logo">PIXEL<br>GRIDIRON</div><p class="center">32 teams. 14 weeks. One Pixel Bowl. Call the play, drag to throw, juke to the end zone.</p>
  ${load(KEYD)?`<button class="go big" data-act="contd">Continue dynasty · ${clean(load(KEYD).teams[load(KEYD).my].name,40)}</button>`:''}${load(KEY)?`<button class="big" data-act="contc">Continue league career · ${load(KEY).teams[load(KEY).my].name}</button>`:''}<div class="row"><button class="big${load(KEYD)?'':' go'}" data-act="newd">New dynasty</button><button class="big" data-act="newc">New league career</button></div><p class="muted center">Dynasty: build your own team from packs. League career: take over a pro-style team and train it.</p>
