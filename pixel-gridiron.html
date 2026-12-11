@@ -76,7 +76,7 @@ table{width:100%;border-collapse:collapse;font:19px/1.2 var(--vt)}th{color:#9fd6
 .cd em{color:#fff;background:#111;border-radius:4px;padding:1px 4px;font:16px var(--vt);text-align:center;margin-top:3px}.cd button{min-height:34px;padding:4px 6px;font-size:9px;margin:4px 0 2px}
 .cd.t-silver{--bg1:#eef1f4;--bg2:#aeb6c0;--ck:#2a2f37;--rim:#8a929c}.cd.t-gold{--bg1:#ffe27a;--bg2:#d19a12;--ck:#3d2a00;--rim:#a87a0a}.cd.t-plat{--bg1:#f2fbff;--bg2:#8fc3e6;--ck:#17324d;--rim:#5f97c0;box-shadow:inset 0 0 0 2px var(--rim),0 0 10px rgba(143,195,230,.7),0 3px 0 rgba(0,0,0,.45)}
 .cd.t-elite{--bg1:#5b1a9e;--bg2:#150533;--ck:#ffd23f;--rim:#ff6bd6;box-shadow:inset 0 0 0 2px var(--rim),0 0 14px rgba(255,107,214,.65),0 3px 0 rgba(0,0,0,.45)}.cd.t-elite .tl{opacity:1}
-.reveal .cd{max-width:200px}
+.reveal .cd{max-width:200px}.cards.six{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.slab{font:400 10px var(--pf);color:var(--yel);text-align:center;margin-bottom:4px}.cd.emp{min-height:200px;align-items:center;justify-content:center;color:#ccc;background:rgba(255,255,255,.06);border-style:dashed;font:400 10px var(--pf)}.cdb{display:block;width:100%}
 .cdb{padding:0;background:none;box-shadow:none;text-align:left}
 .pk{display:grid;gap:6px;text-align:left;background:#1d2a20;color:#fff8e7;border:3px solid var(--pc);min-height:110px}.pk b{font:400 13px var(--pf);color:var(--pc)}.pk span{font:18px/1.1 var(--vt)}
 .reveal .cd{animation:flip .5s both}.reveal .cd:nth-child(2){animation-delay:.25s}.reveal .cd:nth-child(3){animation-delay:.5s}.reveal .cd:nth-child(4){animation-delay:.75s}.reveal .cd:nth-child(5){animation-delay:1s}
@@ -291,12 +291,17 @@ function packs(res){ov(`<div class="panel pb wide"><div class="vs"><h2>Packs</h2
  <div class="pbg">${PACKS.map(p=>`<button class="pk" data-act="open" data-k="${p.k}" ${S.coins<p.cost?'disabled':''} style="--pc:${p.col}"><b>${p.n}</b><span>${p.cards} players · ratings ${p.lo*10-9} to ${p.hi*10}${p.star>.05?' · better star odds':''}</span><span>${p.cost} coins</span></button>`).join('')}</div>
  <p class="muted">Star cards are the league's big names, rated 71 to 100. Earn coins by how well you play: yards, catches, touchdowns, sacks and interceptions all pay, and turnovers cost you. Simulated games pay 50.</p><div class="row"><button data-act="lineup">Set lineup</button><button class="go" data-act="hub">Done</button></div></div>`)}
 function openPack(k){const p=PACKS.find(x=>x.k===k);if(!p||S.coins<p.cost)return;S.coins-=p.cost;const res=[];for(let i=0;i<p.cards;i++)res.push(Math.random()<p.star?starCard():mkCard(randPos(),ri(p.lo,p.hi)));S.cards.push(...res);save();sfx(res.some(c=>c.star)?'td':'good');packs(res)}
+const SLN={QB:'QB',RB:'RB',WR1:'WR',WR2:'WR',SLOT:'Slot WR',TE:'TE',OL:'O-Line',DL:'D-Line',LB:'LB',CB:'CB',S:'Safety',K:'Kicker'};
+function startCards(click){const one=s=>{const c=card(S.lineup[s]),inner=`<div class="slab">${SLN[s]}</div>${c?cardHTML(c):'<div class="cd emp">Empty</div>'}`;return click?`<button class="cdb" data-act="slot" data-k="${s}">${inner}</button>`:`<div>${inner}</div>`};
+ return`<h2 style="margin-top:6px">Offense</h2><div class="cards six">${['QB','RB','WR1','WR2','SLOT','TE','OL'].map(one).join('')}</div><h2 style="margin-top:6px">Defense & kicker</h2><div class="cards six">${['DL','LB','CB','S','K'].map(one).join('')}</div>`}
+function preGame(){if(!S.dyn)return startGame();syncDyn();const me=T(S.my),o=T(nextOpp());
+ ov(`<div class="panel pb wide"><div class="vs"><h2>Your starting lineup</h2><span class="muted">${chip(me)}${me.abbr} Off ${x10(me.off)} · Def ${x10(me.def)} &nbsp;vs&nbsp; ${chip(o)}${o.abbr} Off ${x10(o.off)} · Def ${x10(o.def)}</span></div>${startCards(false)}<div class="row"><button class="purp" data-act="lineup">Change lineup</button><button class="go big" data-act="kgo">Kick off</button></div></div>`)}
 function lineup(pickSlot){
  const inL=new Set(Object.values(S.lineup));
- const rows=LSLOTS.map(s=>{const c=card(S.lineup[s]);return`<div class="rs"><div><small>${s==='SLOT'?'Slot WR':s==='WR1'||s==='WR2'?'Wide receiver':CPN[s]}</small><br>${c?`${c.name}${c.star?' ★':''}`:'Empty'}</div><div style="display:flex;gap:8px;align-items:center"><span class="big2">${c?r100(c):'-'}</span><button data-act="slot" data-k="${s}">Change</button></div></div>`}).join('');
+ const rows=startCards(true);
  let chooser='';if(pickSlot){const opts=S.cards.filter(c=>c.pos===slotPos(pickSlot)).sort((a,b)=>b.ovr-a.ovr);chooser=`<div class="card"><p>Pick a player for ${pickSlot}</p><div class="cards">${opts.map(c=>`<button class="cdb" data-act="use" data-k="${pickSlot}" data-i="${c.id}">${cardHTML(c,inL.has(c.id)?'<em>in lineup</em>':'')}</button>`).join('')||'<p class="muted">No players at this position yet. Open a pack.</p>'}</div></div>`}
  const bench=S.cards.filter(c=>!inL.has(c.id)).sort((a,b)=>b.ovr-a.ovr);
- ov(`<div class="panel pb wide"><div class="vs"><h2>Lineup · Off ${x10(T(S.my).off)} · Def ${x10(T(S.my).def)}</h2><span class="coins big"><i></i>${S.coins} coins</span></div><button class="alt" data-act="auto">Auto-fill best lineup</button>${chooser}<div class="lgrid">${rows}</div>
+ ov(`<div class="panel pb wide"><div class="vs"><h2>Lineup · Off ${x10(T(S.my).off)} · Def ${x10(T(S.my).def)}</h2><span class="coins big"><i></i>${S.coins} coins</span></div><button class="alt" data-act="auto">Auto-fill best lineup</button>${chooser}<p class="muted">Tap a starter to swap him out.</p>${rows}
  <h2 style="margin-top:8px">Bench (${bench.length})</h2><div class="cards">${bench.map(c=>cardHTML(c,`<button data-act="sell" data-i="${c.id}">Sell ${cval(c)}</button>`)).join('')||'<p class="muted">Everyone is starting.</p>'}</div>
  <div class="row"><button data-act="packs">Packs</button><button class="go" data-act="hub">Done</button></div></div>`)}
 
@@ -840,7 +845,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'auto':autoLineup();save();return lineup();
   case'sell':{const c=card(+b.dataset.i);if(c&&!Object.values(S.lineup).includes(c.id)){S.coins+=cval(c);S.cards=S.cards.filter(x=>x!==c);save();sfx('kick')}return lineup()}
   case'team':S=null;newCareer(+b.dataset.i);return hub();
-  case'play':return startGame();case'roster':return roster();case'league':return league();
+  case'play':return preGame();case'kgo':return startGame();case'roster':return roster();case'league':return league();
   case'up':{const r=S.roster[b.dataset.k];if(S.cp>=r.ovr&&r.ovr<10){S.cp-=r.ovr;r.ovr++;syncMy();save();sfx('good')}return roster()}
   case'sign':{const f=S.fa[+b.dataset.i];if(f&&S.cp>=f.cost){S.cp-=f.cost;S.roster[f.pos]={name:f.name,ovr:f.ovr};S.fa.splice(+b.dataset.i,1);syncMy();save();sfx('good')}return roster()}
   case'reset':if(!resetArm){resetArm=true;b.textContent='Tap again to erase this career';return}resetArm=false;const dk=S.dyn;S=null;try{localStorage.removeItem(dk?KEYD:KEY)}catch(e){}return dk?createDyn():pickTeam();
