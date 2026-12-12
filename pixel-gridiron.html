@@ -326,7 +326,7 @@ function hub(){
  G=null;E=null;K=null;if(S.dyn)syncDyn();else syncMy();save();const me=T(S.my),op=nextOpp();
  const stage=S.phase==='reg'?`Week ${S.week+1} of ${WEEKS}`:S.phase==='po'?RN[S.br.round]:'Season over';
  let main='';
- if(op!=null){const o=T(op);main=`<div class="card"><p class="muted">${stage}${o.conf!==me.conf?' · cross-conference':o.div===me.div?' · division game':''}</p><div class="vs"><span>${chip(me)}${me.name}</span><span class="muted">Off ${x10(me.off)} · Def ${x10(me.def)}</span></div><div class="vs"><span>${chip(o)}${o.name}</span><span class="muted">Off ${x10(o.off)} · Def ${x10(o.def)}</span></div><p class="muted">${rec(o)} · QB ${TEAMS[op].st[0]} · WR ${TEAMS[op].st[2]}</p></div><button class="go big" data-act="play">Kick off</button><button data-act="simg">Simulate this game</button>`}
+ if(op!=null){const o=T(op);main=`<div class="card"><p class="muted">${stage}${o.conf!==me.conf?' · cross-conference':o.div===me.div?' · division game':''}</p><div class="vs"><span>${chip(me)}${me.name}</span><span class="muted">Off ${x10(me.off)} · Def ${x10(me.def)}</span></div><div class="vs"><span>${chip(o)}${o.name}</span><span class="muted">Off ${x10(o.off)} · Def ${x10(o.def)}</span></div><p class="muted">${rec(o)} · QB ${TEAMS[op].st[0]} · WR ${TEAMS[op].st[2]}</p></div>${S.cur&&S.cur.opp===op?`<button class="go big" data-act="resume" data-k="${S.dyn?'d':'c'}">Resume game · ${curTxt(S.cur,S)}</button><button data-act="play">Start over from kickoff</button>`:'<button class="go big" data-act="play">Kick off</button>'}<button data-act="simg">Simulate this game</button>`}
  else if(S.phase==='po'&&alive(S.my))main=`<div class="card"><p>You're the top seed, so you get a first-round bye.</p></div><button class="go big" data-act="simpo">Simulate the wild card round</button>`;
  else if(S.phase==='po')main=`<div class="card"><p>${S.br.seeds[me.conf].includes(S.my)?'Your playoff run is over.':'You missed the playoffs this year.'}</p></div><button class="go big" data-act="simpo">Simulate the rest of the playoffs</button>`;
  else{const ch=T(S.br.champ);main=`<div class="card center"><p class="muted">Pixel Bowl champion</p><p class="big2">${chip(ch)}${ch.abbr}</p><p>${S.br.champ===S.my?'You won the Pixel Bowl!':ch.name+' win it all.'}</p><p class="muted">${S.br.fr}</p></div><button class="go big" data-act="nseason">Start season ${S.season+1}</button>`}
@@ -350,13 +350,17 @@ function league(){
 const dspot=Y=>Y<50?`Opp ${Y}`:Y===50?'Midfield':`Own ${100-Y}`;
 const spot=Y=>Y<50?`Own ${Y}`:Y===50?'Midfield':`Opp ${100-Y}`;
 function toast(t){if(G)G.toast={t,until:performance.now()+2000}}
+function snapG(over){if(!G||!S)return;const c=Object.assign({},G,{me:G.me.id,opp:G.opp.id,toast:null,over:over?1:0});S.cur=JSON.parse(JSON.stringify(c));save()}
+function curTxt(c,s){const o=s.teams[c.opp],m=s.teams[c.me];return`${clean(m.abbr||m.name,12)} ${c.sc[0]} – ${c.sc[1]} ${clean(o.abbr||o.name,12)} · ${c.over?'Final':c.q>4?'OT':'Q'+c.q}`}
+function resumeG(){if(!S||!S.cur)return hub();const c=S.cur;G=Object.assign({},c,{me:T(c.me),opp:T(c.opp),toast:null});delete G.over;E=null;K=null;if(c.over)return endGame();toast('Game resumed');toPre()}
+function resumeAsk(){for(const k of[KEYD,KEY]){const v=load(k);if(v&&v.cur&&v.teams){ov(`<div class="panel center"><h2>Resume your game?</h2><p class="big2">${curTxt(v.cur,v)}</p><p>You left in the middle of a game. Pick up right where you were?</p><button class="go big" data-act="resume" data-k="${k===KEYD?'d':'c'}">Resume game</button><button class="big" data-act="${k===KEYD?'contd':'contc'}">Not now</button></div>`);return true}}return false}
 function startGame(){
- const op=nextOpp();if(op==null)return;const R={};for(const p of POS)R[p]=S.roster[p].ovr;
+ const op=nextOpp();if(op==null)return;S.cur=null;const R={};for(const p of POS)R[p]=S.roster[p].ovr;
  const me=T(S.my),o=T(op);let oj=o.c1,oh=o.c2;if(cd(me.c1,o.c1)<110){oj=o.c2;oh=o.c1}
  G={side:'off',R,me,opp:o,oj,oh,sc:[0,0],q:1,clock:QLEN,los:25,down:1,mark:35,play:0,conv:false,tds:0,playoff:S.phase==='po',toast:null};
  G.st={pa:0,pc:0,py:0,ptd:0,int:0,ra:0,ry:0,rtd:0,sk:0,rec:{},rus:{},dsk:0,dint:0,ya:0,dp:0,ret:0,rety:0};kickReturn(ri(-2,6),'Kickoff!')}
 function startDrive(y){G.los=y;G.down=1;G.mark=Math.min(100,y+10);toPre()}
-function toPre(){G.go=false;build();if(G.down===4&&!G.conv)fourth();else playbook()}
+function toPre(){G.go=false;snapG();build();if(G.down===4&&!G.conv)fourth();else playbook()}
 function diag(pl){
  const X=x=>(x*2).toFixed(1),Y=d=>(54-d*1.25).toFixed(1);let h=`<svg viewBox="0 0 107 70" aria-hidden="true"><rect width="107" height="70" fill="#2a7f3c"/><rect y="54" width="107" height="1" fill="#3fa9f5"/>`;
  for(let i=0;i<5;i++)h+=`<rect x="${X(MID+(i-2)*2)-1.5}" y="56" width="3" height="3" fill="#fff8e7"/>`;
@@ -399,7 +403,7 @@ function punt(){ov('');G.clock-=8;const net=ri(36,46)+G.R.K,land=G.los+net;sfx('
 function pat(){if(E)E.phase='wait';const pc=Math.round((.86+G.R.K*.012)*100);
  ov(`<div class="panel center"><h2>Touchdown!</h2><p>Kick the extra point or go for two from the 2?</p><button class="go big" data-act="xp">Kick it · ${pc}%</button><button class="big" data-act="two">Go for 2</button></div>`,1)}
 function endGame(){
- K=null;clearTimeout(simT);const[a,b]=G.sc,r=a>b?'W':a<b?'L':'T',cp=S.dyn?perfCoins():(r==='W'?5:r==='T'?3:2)+G.tds;G.cpGain=cp;E=null;sfx(r==='W'?'td':'bad');
+ snapG(1);K=null;clearTimeout(simT);const[a,b]=G.sc,r=a>b?'W':a<b?'L':'T',cp=S.dyn?perfCoins():(r==='W'?5:r==='T'?3:2)+G.tds;G.cpGain=cp;E=null;sfx(r==='W'?'td':'bad');
  ov(`<div class="panel center"><h2>${r==='W'?'Victory!':r==='L'?'Defeat':'Tie game'}</h2><p class="big2">${chip(G.me)}${a} – ${b} ${chip(G.opp)}</p><p>${G.me.abbr} vs ${G.opp.name}</p><p>+${cp} ${S.dyn?'coins':'coach points'}</p>${coinBox()}${box()}<button class="go big" data-act="final">Continue</button></div>`)}
 function defSim(st){
  E=null;aim=ptr=null;const o=G.opp,diff=o.off-G.R.DEF;
@@ -846,7 +850,7 @@ let resetArm=false;
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;sfxUnlock();const a=b.dataset.act;
  switch(a){
   case'title':return title();case'hub':return hub();case'newc':return pickTeam();case'newd':{const o=load(KEYD);if(o&&o.teams&&!b.dataset.ok){const t=o.teams[o.my];return ov(`<div class="panel center"><h2>Start over?</h2><p>You already have a dynasty: ${clean(t.name,40)}, ${t.w}-${t.l}, ${o.coins} coins and ${(o.cards||[]).length} players. Starting a new one erases it.</p><button class="go big" data-act="contd">Keep my dynasty</button><button class="big" data-act="newd" data-ok="1">Erase it and start over</button></div>`)}return createDyn()}
-  case'contd':S=load(KEYD);migrateNames();return hub();case'contc':S=load(KEY);migrateNames();return hub();
+  case'resume':S=load(b.dataset.k==='d'?KEYD:KEY);migrateNames();return resumeG();case'contd':S=load(KEYD);migrateNames();return hub();case'contc':S=load(KEY);migrateNames();return hub();
   case'mkdyn':{const city=clean($('#dc-city').value,16)||'Thunder Valley',nick=clean($('#dc-nick').value,16)||'Thunder',ab=(clean($('#dc-abbr').value,3)||'TVT').toUpperCase(),c1=/^#[0-9a-f]{6}$/i.test($('#dc-c1').value)?$('#dc-c1').value:'#e8452c',c2=/^#[0-9a-f]{6}$/i.test($('#dc-c2').value)?$('#dc-c2').value:'#ffd23f';newDynasty(+$('#dc-slot').value,city,nick,ab,c1,c2);return lineup()}
   case'dteam':{const t=TEAMS[+b.dataset.i];newDynasty(+b.dataset.i,t.city,t.nick,t.abbr,t.c1,t.c2);return lineup()}case'customd':return customDyn();case'packs':return packs();case'open':return openPack(b.dataset.k);case'lineup':return lineup();case'slot':return lineup(b.dataset.k);
   case'use':{const id=+b.dataset.i,sl=b.dataset.k;for(const k in S.lineup)if(S.lineup[k]===id)S.lineup[k]=S.lineup[sl];S.lineup[sl]=id;syncDyn();save();return lineup()}
@@ -857,7 +861,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'up':{const r=S.roster[b.dataset.k];if(S.cp>=r.ovr&&r.ovr<10){S.cp-=r.ovr;r.ovr++;syncMy();save();sfx('good')}return roster()}
   case'sign':{const f=S.fa[+b.dataset.i];if(f&&S.cp>=f.cost){S.cp-=f.cost;S.roster[f.pos]={name:f.name,ovr:f.ovr};S.fa.splice(+b.dataset.i,1);syncMy();save();sfx('good')}return roster()}
   case'reset':if(!resetArm){resetArm=true;b.textContent='Tap again to erase this career';return}resetArm=false;const dk=S.dyn;S=null;try{localStorage.removeItem(dk?KEYD:KEY);localStorage.removeItem((dk?KEYD:KEY)+'-bak')}catch(e){}return dk?createDyn():pickTeam();
-  case'nseason':return nextSeason();case'simpo':return simRest();case'simg':return simMine();
+  case'nseason':return nextSeason();case'simpo':return simRest();case'simg':S.cur=null;return simMine();
   case'prev':return cycle(-1);case'nextp':return cycle(1);case'snap':return snap();
   case'fg':return fgStart();case'kick':return kick();case'juke':return juke();
   case'go4':G.go=true;return playbook();
@@ -869,13 +873,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'half':return defStart(25);
   case'pdef':return startDef(+b.dataset.st);case'sdef':ov('');return defSim(+b.dataset.st);
   case'dcall':G.call=b.dataset.k;build();return ov('');case'swd':return switchDef();
-  case'final':if(S.dyn)S.coins+=G.cpGain;else S.cp+=G.cpGain;advance(G.opp.id,G.sc[0],G.sc[1]);return hub();
+  case'final':S.cur=null;if(S.dyn)S.coins+=G.cpGain;else S.cp+=G.cpGain;advance(G.opp.id,G.sc[0],G.sc[1]);return hub();
   case'fs':return fsToggle();case'cam':return setView(view==='qb'?'side':'qb');case'pause':return pause();case'resume':return resume();
   case'snd':mute=!mute;hudLast='';if(paused)pause();return;
   case'forfeit':paused=false;G.sc[1]=Math.max(G.sc[1],G.sc[0]+1);G.tds=0;return endGame();
  }});
 document.fonts&&document.fonts.load(`8px ${FONT}`);
-title();requestAnimationFrame(loop);
+if(!resumeAsk())title();requestAnimationFrame(loop);
 }
 </script>
 </body></html>
