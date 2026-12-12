@@ -544,6 +544,7 @@ function defAI(d,dt){
  const e=E,t=e.t,L=G.los;
  if(d.stun>t){d.vx*=.93;d.vy*=.93;return}
  if(userDef(d,dt))return;
+ {const cc=e.carrier;if(e.phase==='run'&&cc&&cc===e.qb&&cc.y>L){if(!e.qc)e.qc=e.def.filter(x=>!(x.stun>t)).sort((x,y)=>dist(x,cc)-dist(y,cc)).slice(0,5);if(e.qc.includes(d)){d.shed=t+99;const q=dist(d,cc),ld=Math.min(.4,q/d.spd);return steer(d,cc.x+cc.vx*ld,cc.y+cc.vy*ld,d.spd*.8,d.acc,dt)}if(d.kind==='dl'&&!(d.blk>t)){d.vx*=.9;d.vy*=.9;return}if(d.kind!=='man'){return steer(d,d.x,Math.max(d.y,cc.y+6),d.spd*.6,d.acc,dt)}}}
  if(e.phase==='run'&&!(e.run&&t<1.25&&d.kind!=='dl'&&d.m!==e.carrier)){if(d.kind==='dl'&&d.blk>t&&!(d.shed>t)&&t>1.5&&dist(d,e.carrier)<2.2&&Math.random()<dt*.7)d.shed=t+2.5;if(d.blk>t&&!(d.shed>t)){d.vx*=.8;d.vy*=.8;return}const cc=e.carrier,q=dist(d,cc),ld=d.y<cc.y-1?Math.min(.25,q/d.spd):Math.min(.7,q/d.spd),hs=d.hustle?1.1:1;return steer(d,cc.x+cc.vx*ld,cc.y+cc.vy*ld,d.spd*hs,d.acc*(d.hustle?1.3:1),dt)}
  if(e.phase==='air'&&e.react&&e.react.includes(d)&&e.ball){const b=e.ball;const rt=t-e.throwT-(.6-defR()*.03);if(rt>0)return steer(d,b.tx,b.ty,d.spd*RTS*Math.min(1,.55+rt*.6),d.acc*.4,dt)}
  if(d.kind==='dl'){if(d.blk>t)return steer(d,d.x+(e.qb.x-d.x)*.05,L+.5,1.5,8,dt);if(e.phase==='live')return steer(d,e.qb.x,e.qb.y,d.spd,d.acc,dt);d.vx*=.9;d.vy*=.9;return}
